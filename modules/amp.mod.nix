@@ -1,4 +1,4 @@
-{ inputs, self, ... }:
+{ self, ... }:
 {
   flake.darwinModules.default = self.darwinModules.amp;
   flake.darwinModules.amp =
@@ -7,9 +7,16 @@
       inherit (lib.lists) singleton;
     in
     {
-      homebrew.brews = singleton "ampcode/tap/ampcode";
+      nixpkgs.allowedUnfreePackages = singleton "amp-cli";
+    };
 
-      nix-homebrew.taps."ampcode/homebrew-tap" = inputs.homebrew-ampcode;
-      nix-homebrew.trust.formulae = singleton "ampcode/tap/ampcode";
+  flake.homeModules.default = self.homeModules.amp;
+  flake.homeModules.amp =
+    { lib, pkgs, ... }:
+    let
+      inherit (lib.lists) singleton;
+    in
+    {
+      packages = singleton pkgs.amp-cli;
     };
 }

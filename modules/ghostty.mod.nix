@@ -2,12 +2,12 @@
 {
   flake.darwinModules.default = self.darwinModules.ghostty;
   flake.darwinModules.ghostty =
-    { lib, ... }:
+    { lib, pkgs, ... }:
     let
       inherit (lib.lists) singleton;
     in
     {
-      homebrew.casks = singleton "ghostty";
+      environment.systemPackages = singleton pkgs.ghostty-bin;
     };
 
   flake.homeModules.default = self.homeModules.ghostty;

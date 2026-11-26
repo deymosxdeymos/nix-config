@@ -41,6 +41,8 @@ in
         ;
     in
     {
+      packages = singleton pkgs.codex;
+
       xdg.config.files."codex/config.toml".type = "copy";
       xdg.config.files."codex/config.toml".generator = pkgs.writers.writeTOML "codex-config.toml";
       xdg.config.files."codex/config.toml".value = {

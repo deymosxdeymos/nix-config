@@ -83,13 +83,6 @@
 
         directory.truncate_to_repo = false;
 
-        dotnet.detect_files = [
-          "global.json"
-          "Directory.Build.props"
-          "Directory.Build.targets"
-          "Packages.props"
-        ];
-
         git_branch.symbol = " ";
         git_branch.truncation_length = 18;
 

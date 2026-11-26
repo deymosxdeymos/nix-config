@@ -19,18 +19,12 @@
       homebrew.onActivation.cleanup = "none";
 
       homebrew.casks = [
-        "1password"
-        "1password-cli"
         "altserver"
         "claude-code@latest"
-        "codex"
-        "dotnet-sdk"
         "raycast"
         "shottr"
         "tailscale-app"
       ];
-
-      homebrew.brews = singleton "anomalyco/tap/opencode-v2";
 
       nix-homebrew = {
         enable = true;
@@ -41,11 +35,8 @@
 
         taps."homebrew/homebrew-core" = inputs.homebrew-core;
         taps."homebrew/homebrew-cask" = inputs.homebrew-cask;
-        taps."anomalyco/homebrew-tap" = inputs.homebrew-anomalyco;
 
         mutableTaps = false;
-
-        trust.formulae = singleton "anomalyco/tap/opencode-v2";
       };
     };
 }
