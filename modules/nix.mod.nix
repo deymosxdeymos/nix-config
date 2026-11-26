@@ -16,6 +16,7 @@
         pkgs.dix
         pkgs.nh
         pkgs.nix-output-monitor
+        inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.tack
       ];
 
       determinateNix.customSettings = (import <| self + /flake.nix).nixConfig;

@@ -6,6 +6,11 @@
       "pipe-operators"
     ];
 
+    extra-substituters = [ "https://cache.manic.systems" ];
+    extra-trusted-public-keys = [
+      "cache.manic.systems-1:s6OZanN8Us8vRi0jVivP3qlMn0cYHBjBALKrNe5nH8s="
+    ];
+
     builders-use-substitutes = true;
     http-connections = 50;
     show-trace = true;
@@ -17,74 +22,20 @@
     warn-dirty = false;
   };
 
-  inputs.nixpkgs = {
-    url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-  };
-  inputs.ghidra-nixpkgs.url = "github:NixOS/nixpkgs/6641e07562b9a2d9ea67b331659fbdd42a686c3f";
-  inputs.nix-darwin = {
-    url = "github:nix-darwin/nix-darwin";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-
-  inputs.determinate = {
-    url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
-  };
-
-  inputs.hjem = {
-    url = "github:feel-co/hjem";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-
-  inputs.flake-parts = {
-    url = "github:hercules-ci/flake-parts";
-    inputs.nixpkgs-lib.follows = "nixpkgs";
-  };
-
-  inputs.homebrew = {
-    url = "github:zhaofengli/nix-homebrew";
-    inputs.brew-src = {
-      url = "github:Homebrew/brew";
-      flake = false;
-    };
-  };
-  inputs.homebrew-core = {
-    url = "github:homebrew/homebrew-core";
-    flake = false;
-  };
-  inputs.homebrew-cask = {
-    url = "github:homebrew/homebrew-cask";
-    flake = false;
-  };
-  inputs.homebrew-anomalyco = {
-    url = "github:anomalyco/homebrew-tap";
-    flake = false;
-  };
-
-  inputs.homebrew-ampcode = {
-    url = "github:ampcode/homebrew-tap";
-    flake = false;
-  };
-
-  inputs.helix = {
-    url = "github:helix-editor/helix";
-  };
-
-  inputs.tstack = {
-    url = "github:t3dotgg/tstack";
-    flake = false;
-  };
-
-  inputs.ublock = {
-    url = "github:imputnet/uBlock";
-    flake = false;
-  };
-
   outputs =
-    inputs:
+    { self }:
     let
-      inherit (inputs.nixpkgs.lib.attrsets) filterAttrs mapAttrs' nameValuePair;
-      inherit (inputs.nixpkgs.lib.filesystem) readDir;
-      inherit (inputs.nixpkgs.lib.strings) hasSuffix removeSuffix;
+      pins = import ./.tack;
+
+      inherit (pins.nixpkgs.lib.attrsets) filterAttrs mapAttrs' nameValuePair;
+      inherit (pins.nixpkgs.lib.filesystem) readDir;
+      inherit (pins.nixpkgs.lib.strings) hasPrefix hasSuffix removeSuffix;
+
+      inputs = filterAttrs (name: _: !hasPrefix "_" name) pins // {
+        self = self // {
+          inherit inputs;
+        };
+      };
 
       readCoal =
         directory:

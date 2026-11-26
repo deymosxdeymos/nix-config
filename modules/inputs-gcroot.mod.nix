@@ -1,4 +1,4 @@
-{ self, ... }:
+{ self, inputs, ... }:
 {
   flake.homeModules.default = self.homeModules.inputs-gcroot;
   flake.homeModules.inputs-gcroot =
@@ -18,6 +18,6 @@
         );
     in
     {
-      extraDependencies = collect [ ] self;
+      extraDependencies = collect [ ] { inherit inputs; };
     };
 }
