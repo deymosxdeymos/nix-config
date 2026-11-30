@@ -5,13 +5,19 @@
     { lib, ... }:
     let
       inherit (lib.attrsets) attrValues;
-      inherit (lib.lists) elem foldl' singleton;
+      inherit (lib.lists)
+        elem
+        filter
+        foldl'
+        singleton
+        ;
       inherit (lib.trivial) flip;
 
       collect =
         collected: parent:
         (parent.inputs or { })
         |> attrValues
+        |> filter (child: child != null)
         |> flip foldl' collected (
           collected: child:
           if elem "${child}" collected then collected else collect (singleton "${child}" ++ collected) child
