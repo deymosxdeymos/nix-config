@@ -165,7 +165,15 @@ in
       '';
     in
     {
-      homebrew.casks = singleton "helium-browser";
+      environment.systemPackages =
+        singleton
+          inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+      system.defaults.CustomUserPreferences."net.imput.helium" = {
+        SUEnableAutomaticChecks = false;
+        SUAutomaticallyUpdate = false;
+        SUSendProfileInfo = false;
+      };
 
       launchd.daemons.helium-policies.serviceConfig = {
         ProgramArguments = [
