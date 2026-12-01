@@ -122,3 +122,8 @@ url = "github:amaanq/helium-flake"
 
 [inputs.helium.follows]
 nixpkgs = "nixpkgs"
+
+[inputs.founder]
+url = "https://github.com/Cafekery/NativeGPUI/releases/download/{tag}/Founder.zip"
+type = "fixed"
+tag = "v{version}"

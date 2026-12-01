@@ -7,13 +7,7 @@
       packages = [
         pkgs._7zz
         pkgs.awscli2
-        (pkgs.bun.overrideAttrs (finalAttrs: {
-          version = "1.4.4";
-          src = pkgs.fetchurl {
-            url = "https://github.com/oven-sh/bun/releases/download/bun-v${finalAttrs.version}/bun-darwin-aarch64.zip";
-            hash = "sha256-wkDX8My5DCY6hJ/NsJt+5iYw2SE0jtaq/ahrnVd7xRA=";
-          };
-        }))
+        pkgs.bun
         pkgs.curl
         pkgs.devenv
         pkgs.diffutils

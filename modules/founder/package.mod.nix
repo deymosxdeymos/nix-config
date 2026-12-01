@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 {
   perSystem =
     { pkgs, lib, ... }:
@@ -9,26 +9,22 @@
       packages.founder = pkgs.callPackage (
         {
           stdenvNoCC,
-          fetchurl,
           unzip,
         }:
         stdenvNoCC.mkDerivation {
           pname = "founder";
-          version = "0.1.0-unstable-2026-11-12";
+          inherit ((import ../../.tack)._meta.founder) version;
 
-          src = fetchurl {
-            url = "https://api.github.com/repos/Cafekery/NativeGPUI/releases/assets/737653753";
-            name = "Founder.zip";
-            curlOptsList = [
-              "--header"
-              "Accept: application/octet-stream"
-            ];
-            hash = "sha256-+IExpMiyN6JeZbSIzxuuuxBe3dzDx5XrHpJQ+BJronA=";
-          };
+          src = inputs.founder;
 
           nativeBuildInputs = singleton unzip;
 
-          sourceRoot = ".";
+          unpackPhase = /* bash */ ''
+            runHook preUnpack
+            unzip -q "$src"
+            runHook postUnpack
+          '';
+
           dontConfigure = true;
           dontBuild = true;
           dontFixup = true;
