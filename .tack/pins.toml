@@ -127,3 +127,13 @@ nixpkgs = "nixpkgs"
 url = "https://github.com/Cafekery/NativeGPUI/releases/download/{tag}/Founder.zip"
 type = "fixed"
 tag = "v{version}"
+
+[inputs.spicetify]
+url = "github:Gerg-L/spicetify-nix"
+
+[inputs.spicetify.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.discord-phoenix-patcher]
+url = "github:Vendicated/DiscordPhoenixPatcher"
+type = "fetch"
