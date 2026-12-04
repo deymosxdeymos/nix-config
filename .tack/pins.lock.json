@@ -14,6 +14,7 @@
     "homebrew-core": "github:homebrew/homebrew-core",
     "nix-darwin": "github:nix-darwin/nix-darwin",
     "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
+    "opencode-rune": "https://github.com/anomalyco/opencode-rune/releases/download/{tag}/OpenCode-Rune-0.0.0-dev-{version}-macos-arm64.zip",
     "spicetify": "github:Gerg-L/spicetify-nix",
     "tack": "github:manic-systems/tack",
     "tstack": "github:t3dotgg/tstack",
@@ -156,6 +157,14 @@
     "narHash": "sha256-5srci57zsJ5GoJXaLjCpxTUI/D8FJTt+uDCcC4gMcC0=",
     "lastModified": 1796090349,
     "public": true
+  },
+  "opencode-rune": {
+    "type": "fixed",
+    "url": "https://github.com/anomalyco/opencode-rune/releases/download/v0.0.0-dev-533/OpenCode-Rune-0.0.0-dev-533-macos-arm64.zip",
+    "sha256": "sha256-WuIWv0Sf6Q+rL4+UIS/fxEHohDoekBA6NLoG0/3MFNY=",
+    "unpack": "file",
+    "tag": "v0.0.0-dev-533",
+    "version": "533"
   },
   "spicetify": {
     "type": "github",
