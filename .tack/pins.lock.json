@@ -14,6 +14,7 @@
     "homebrew-core": "github:homebrew/homebrew-core",
     "nix-darwin": "github:nix-darwin/nix-darwin",
     "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
+    "nxnative": "github:seedds/nxnative",
     "opencode-rune": "https://github.com/anomalyco/opencode-rune/releases/download/{tag}/OpenCode-Rune-0.0.0-dev-{version}-macos-arm64.zip",
     "spicetify": "github:Gerg-L/spicetify-nix",
     "tack": "github:manic-systems/tack",
@@ -22,20 +23,20 @@
   },
   "determinate": {
     "type": "tarball",
-    "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/determinate/3.24.4/01a23c05-dd52-7a02-8081-97ac861da5a7/source.tar.gz?rev=aeef61335cc78ee07f1daf14df6d7bb974707ee3&revCount=459",
-    "narHash": "sha256-lUfjGFpzjALy6Ac2XvkVfYKkXJnUoh+z108wxTtr3BA=",
-    "lastModified": 1796303348
+    "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/determinate/3.24.5/01a242ec-eaa5-7693-a078-2a3e09434a17/source.tar.gz?rev=74beb03c2e07da1c2d34380d19b9c4fcf9e1d655&revCount=460",
+    "narHash": "sha256-9fDojxDYOxz3cHePIJUJZyshsix1+K8nl1OSpHkJjQk=",
+    "lastModified": 1796419154
   },
   "discord-phoenix-patcher": {
     "type": "github",
     "owner": "Vendicated",
     "repo": "DiscordPhoenixPatcher",
-    "rev": "d5caf7f456f43e41dd485001f8305ab6bf54a09a",
-    "narHash": "sha256-RtMB/wQnrZ6VlrqhgqypLav0Ns36wOjIVJrS0vyyoWY=",
-    "lastModified": 1796336120,
+    "rev": "d832927885590c29d9d800a48f1cbb631df428ac",
+    "narHash": "sha256-PZliEFn5HHtSTxA3m9dvXgJ24+jKVfTs97WKnpvyZVE=",
+    "lastModified": 1796532547,
     "archive": {
-      "hash": "sha256-eQC5ytQ+Mn3dhFcjjhIE7QEu++Xs57DR3ae73vgmq98=",
-      "outHash": "sha256-uuzcI9hgAgN2lbDfxGxeqNU6Uc0CpyNFLsma/e+knJA="
+      "hash": "sha256-nUyIwJIfoXfoL3mt95D7m7yhCmkuVvUgmMrQFWRhfUo=",
+      "outHash": "sha256-Di9u9tukinh/++bCe3CChnEeihcgxC9xeAJbAgpyCg8="
     },
     "public": true
   },
@@ -69,9 +70,9 @@
     "type": "github",
     "owner": "amaanq",
     "repo": "helium-flake",
-    "rev": "29b049bccaec988bc3b784b53dc338223ef796e1",
-    "narHash": "sha256-3QpIqM7x31/6oApWcbkggLuuSMJ02ocYjVa56rTazco=",
-    "lastModified": 1796304847,
+    "rev": "7f4d3fce43fefc6e86ad6fff2f3a98f72f730263",
+    "narHash": "sha256-vQ8pvniB8O4lmnbnRLSdNwftScdDo4R8bjow/batupg=",
+    "lastModified": 1796457409,
     "public": true
   },
   "helix": {
@@ -105,12 +106,12 @@
     "type": "github",
     "owner": "anomalyco",
     "repo": "homebrew-tap",
-    "rev": "fbb50f90e5ace1939b280c826d8791ed4bdce56d",
-    "narHash": "sha256-M1MrOsO8zPY/a2G3hO6/upJ6v5DJYt7DMMBjdlg79Fk=",
-    "lastModified": 1796258231,
+    "rev": "0a387923d61aaa6a18955425fd1a11328cf30c83",
+    "narHash": "sha256-IyeifgCDQY2+TKcznclkUrTolvNzOXwpOJ3TrjRe6fY=",
+    "lastModified": 1796428457,
     "archive": {
-      "hash": "sha256-NaNpxs9FuFUdt+AUFjvzsr3P0YTJuhqOXRo78EEZMpA=",
-      "outHash": "sha256-+0QeiIuBFvgBBYd7ur4VkMNLRHIybWSLE3daVdD6ftM="
+      "hash": "sha256-Ww1X9g8OjMHa7AVXtvF+U2bBURvza1XL8JsLoLAgE5M=",
+      "outHash": "sha256-Uk/KRKxmyzD5u4kVbNzQWhEbsoRl9zVR8E/OhypxFgs="
     },
     "public": true
   },
@@ -118,12 +119,12 @@
     "type": "github",
     "owner": "homebrew",
     "repo": "homebrew-cask",
-    "rev": "c3addc775d2d286d86b53ebecafa1543a3fbc4e8",
-    "narHash": "sha256-PBL6EdXNxciOKec/h0ivsy7v5A7Stj2+0/74v1p/3rQ=",
-    "lastModified": 1796352458,
+    "rev": "12c654aaf878441276961c45b528f7ff0dce6724",
+    "narHash": "sha256-GkLwUxbh9JpX4fMAU4+d+tXdPu0273thiIpwttAHTWk=",
+    "lastModified": 1796532968,
     "archive": {
-      "hash": "sha256-PZnPL8xVO9dEIJfh8eGLhTjlf2BLVpFREGPxvCyoc3U=",
-      "outHash": "sha256-PAd6hKfy4kgb75cyCnMEe4UoN0m+DMlzeyVe/2329cI="
+      "hash": "sha256-5zjef/osB1qVonmMgi550fdY3HjrLcrEnYsk5mYnsmk=",
+      "outHash": "sha256-s+mAMvJWsaHTBSI/tZnP2exBe6clKeIhX0nh5wMBFbY="
     },
     "public": true
   },
@@ -131,12 +132,12 @@
     "type": "github",
     "owner": "homebrew",
     "repo": "homebrew-core",
-    "rev": "1c823864eca9af4246cfdc335d88ed035ab99e76",
-    "narHash": "sha256-TN8e7qV/Lm2owEVgYAY4UiXS6l8Lb92CxG3kB2BZU2Q=",
-    "lastModified": 1796353079,
+    "rev": "920a9070b1b3bb00dfb2f73ed950f2b7c874d42e",
+    "narHash": "sha256-GK25SrH3RN3vdt2m1lanjSSkXD9Jqt4T7EgNzLxj998=",
+    "lastModified": 1796537520,
     "archive": {
-      "hash": "sha256-CXLL5dICs9XZmAAOm/rYhCz+mF8oaSlTwKrbarQjJl4=",
-      "outHash": "sha256-1cw71/t8E9RX/QN+C/K5DfbhpYnsgyyUEcPhLO9FvVg="
+      "hash": "sha256-GeVF5dd3uF69MG6e7Yjate0CpA2q24R6kt/orlMr8kk=",
+      "outHash": "sha256-6sTFJzaZgB/ygRbqQCgjD0HLeByU85kmhNY5uQXFtJY="
     },
     "public": true
   },
@@ -144,27 +145,40 @@
     "type": "github",
     "owner": "nix-darwin",
     "repo": "nix-darwin",
-    "rev": "577bc862f3874459327c8b4cdf40c276c7e3f496",
-    "narHash": "sha256-WCJhx2FSyKfD6WUafVV0uQdMSzxHh6deihCY1P5zvRg=",
-    "lastModified": 1796352728,
+    "rev": "63721512e2c96f940a270931d83ed79cc5e57497",
+    "narHash": "sha256-us7bWsz1Qd5gEaOZJKHCq27pdTbzyeg4hspXWum5Jhs=",
+    "lastModified": 1796523853,
     "public": true
   },
   "nixpkgs": {
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "478c8314389ef60a6286b825d8ab363ab62f73bd",
-    "narHash": "sha256-5srci57zsJ5GoJXaLjCpxTUI/D8FJTt+uDCcC4gMcC0=",
-    "lastModified": 1796090349,
+    "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+    "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
+    "lastModified": 1796122893,
+    "public": true
+  },
+  "nxnative": {
+    "type": "github",
+    "owner": "seedds",
+    "repo": "nxnative",
+    "rev": "1005f7ef3825ab3bd51bad38c85ca85f315f095a",
+    "narHash": "sha256-zEuSwO7pUZaKTl47j1uFS/3Rs5MZhXbvfDbNmJR5yFw=",
+    "lastModified": 1796554695,
+    "archive": {
+      "hash": "sha256-8gbsvpLewBzNhQlWn0O3buHHKvrRYo9iLLuo94c+Ah4=",
+      "outHash": "sha256-DBNtD0BQDULoAM/VL2B3ZYFWz4gslXMZThjso2SLlfc="
+    },
     "public": true
   },
   "opencode-rune": {
     "type": "fixed",
-    "url": "https://github.com/anomalyco/opencode-rune/releases/download/v0.0.0-dev-533/OpenCode-Rune-0.0.0-dev-533-macos-arm64.zip",
-    "sha256": "sha256-WuIWv0Sf6Q+rL4+UIS/fxEHohDoekBA6NLoG0/3MFNY=",
+    "url": "https://github.com/anomalyco/opencode-rune/releases/download/v0.0.0-dev-543/OpenCode-Rune-0.0.0-dev-543-macos-arm64.zip",
+    "sha256": "sha256-CAOKXqn74VwQ63jKDjCmIluS9sRjELJOk3g4gCxcb3o=",
     "unpack": "file",
-    "tag": "v0.0.0-dev-533",
-    "version": "533"
+    "tag": "v0.0.0-dev-543",
+    "version": "543"
   },
   "spicetify": {
     "type": "github",
@@ -188,12 +202,12 @@
     "type": "github",
     "owner": "t3dotgg",
     "repo": "tstack",
-    "rev": "2b470e969b7a34a56a1c602d30539fcecba0efa5",
-    "narHash": "sha256-y/vARVkdZu4F7KjLNQhmHUL7oT/sIcopHIEaurubR+I=",
-    "lastModified": 1796338596,
+    "rev": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+    "narHash": "sha256-Fj1dlNlhsz0oNF0BhTE1S94HidufWLdor3Xd5L8WXcY=",
+    "lastModified": 1796465767,
     "archive": {
-      "hash": "sha256-Hbxdin9xev2NxEtGdljzCjRqPTmmqK8b+oodTyFBjY0=",
-      "outHash": "sha256-WSeIhrU3rf5M5DDBoyf5f0XrczA27lj8GdZ6e0gg62Q="
+      "hash": "sha256-B3Nh0OIZgObDPnkV+WT+OA9lq/FtMCupTNqX5VcIy/M=",
+      "outHash": "sha256-QEIkzd8h0whdr2fMvYcG4j8sQ3o4QwZbVRnEqxK5IrA="
     },
     "public": true
   },

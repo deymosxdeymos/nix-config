@@ -143,3 +143,7 @@ url = "https://github.com/anomalyco/opencode-rune/releases/download/{tag}/OpenCo
 type = "fixed"
 unpack = "file"
 tag = "v0.0.0-dev-{version}"
+
+[inputs.nxnative]
+url = "github:seedds/nxnative"
+type = "fetch"
