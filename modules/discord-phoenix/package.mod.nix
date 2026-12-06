@@ -54,7 +54,7 @@
             runHook preBuild
             node --input-type=module <<'JS'
             import { readFile, writeFile } from "node:fs/promises";
-            import { patchPhoenixHost } from "${inputs.discord-phoenix-patcher}/src/lib/apk/native.ts";
+            import { patchPhoenixHost } from "${inputs.discord-phoenix-patcher}/src/native/host.ts";
 
             const path = "files/Discord Development.app/Contents/MacOS/Discord Development";
             const bytes = await readFile(path);

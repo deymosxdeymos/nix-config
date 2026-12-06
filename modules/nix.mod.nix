@@ -34,10 +34,12 @@
       config,
       lib,
       osConfig,
+      pkgs,
       ...
     }:
     let
       inherit (lib.attrsets) attrNames;
+      inherit (lib.meta) getExe;
       inherit (lib.strings) concatStringsSep;
     in
     {
@@ -62,6 +64,12 @@
 
         function ,, --description 'nix shell with packages'
             nix shell (for package in $argv; __nix_reference $package; end)
+        end
+      '';
+
+      xdg.config.files."fish/conf.d/tack.fish".text = /* fish */ ''
+        function tack --wraps tack --description 'tack with the gh token'
+            GH_TOKEN=(${getExe pkgs.gh} auth token 2>/dev/null) command tack $argv
         end
       '';
     };
