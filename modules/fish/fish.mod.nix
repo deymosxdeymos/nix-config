@@ -35,18 +35,22 @@
     }:
     let
       inherit (lib.attrsets) mapAttrsToList;
+      inherit (lib.meta) getExe;
       inherit (lib.strings) concatStringsSep escapeShellArg;
     in
     {
       packages = [
         pkgs.eza
         pkgs.pstree
+        self.packages.${pkgs.stdenv.hostPlatform.system}.microfetch
       ];
 
       xdg.config.files."fish/functions".source = ./functions;
 
       xdg.config.files."fish/config.fish".text = /* fish */ ''
-        set fish_greeting
+        function fish_greeting
+            ${getExe self.packages.${pkgs.stdenv.hostPlatform.system}.microfetch}
+        end
 
         if status is-interactive
             fish_vi_key_bindings
@@ -97,5 +101,7 @@
         alias pstree 'pstree -g 3'
         alias tree 'eza --tree --git-ignore --group-directories-first'
       '';
+
+      files.".hushlogin".text = "";
     };
 }
