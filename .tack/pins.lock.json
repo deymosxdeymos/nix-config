@@ -16,6 +16,7 @@
     "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
     "nxnative": "github:seedds/nxnative",
     "opencode-rune": "https://github.com/anomalyco/opencode-rune/releases/download/{tag}/OpenCode-Rune-0.0.0-dev-{version}-macos-arm64.zip",
+    "spaceman": "https://anoma.ly/release/spaceman/desktop/dev/macos-arm64",
     "spicetify": "github:Gerg-L/spicetify-nix",
     "tack": "github:manic-systems/tack",
     "tstack": "github:t3dotgg/tstack",
@@ -179,6 +180,12 @@
     "unpack": "file",
     "tag": "v0.0.0-dev-543",
     "version": "543"
+  },
+  "spaceman": {
+    "type": "fixed",
+    "url": "https://anoma.ly/release/spaceman/files/720956908b06adcabb3fb828b3d96516e960dcdb2a5b471b3b4b7423f3001fa1/Spaceman.zip",
+    "sha256": "sha256-cglWkIsGrcq7P7gos9llFulg3NsqW0cbO0t0I/MAH6E=",
+    "unpack": "file"
   },
   "spicetify": {
     "type": "github",

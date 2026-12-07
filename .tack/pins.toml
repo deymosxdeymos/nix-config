@@ -147,3 +147,8 @@ tag = "v0.0.0-dev-{version}"
 [inputs.nxnative]
 url = "github:seedds/nxnative"
 type = "fetch"
+
+[inputs.spaceman]
+url = "https://anoma.ly/release/spaceman/desktop/dev/macos-arm64"
+type = "fixed"
+unpack = "file"

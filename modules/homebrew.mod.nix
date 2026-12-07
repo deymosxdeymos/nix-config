@@ -35,6 +35,7 @@
 
         taps."homebrew/homebrew-core" = inputs.homebrew-core;
         taps."homebrew/homebrew-cask" = inputs.homebrew-cask;
+        taps."anomalyco/homebrew-tap" = inputs.homebrew-anomalyco;
 
         mutableTaps = false;
       };
