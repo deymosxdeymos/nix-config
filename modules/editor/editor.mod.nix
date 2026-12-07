@@ -50,7 +50,7 @@
               direction=$1
               shift
               target=()
-              if [ $# -eq 2 ]; then
+              if [ $# -eq 2 ] && [ -f "$1" ]; then
                 target=("$1:$2")
               fi
               run split --block "$REX_BLOCK" --split "$direction" --cwd "$PWD" -- ${getExe helix} "''${target[@]}"
