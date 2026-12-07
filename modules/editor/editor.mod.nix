@@ -27,7 +27,7 @@
       helix = inputs.helix.packages.${osConfig.nixpkgs.hostPlatform.system}.default;
 
       helixRex = pkgs.writeShellApplication {
-        name = "helix-rex";
+        name = "rex-pane";
         text = /* bash */ ''
           rex="''${REX_BIN_DIR:-}/rex"
           if [ -z "''${REX_BLOCK:-}" ] || [ ! -x "$rex" ]; then
@@ -73,7 +73,7 @@
         '';
       };
 
-      rex = command: ":noop %sh{${getExe helixRex} ${command}}";
+      rex = command: ":sh ${helixRex.meta.mainProgram} ${command}";
 
       withControl =
         bindings:
@@ -130,6 +130,7 @@
 
       packages = [
         helix
+        helixRex
         pkgs.neovim
 
         pkgs.lua-language-server
@@ -199,8 +200,8 @@
                 k = rex "focus up";
                 l = rex "focus right";
 
-                s = rex "split below %{file_path_absolute} %{cursor_line}";
-                v = rex "split right %{file_path_absolute} %{cursor_line}";
+                s = rex "split below %{buffer_name} %{cursor_line}";
+                v = rex "split right %{buffer_name} %{cursor_line}";
 
                 o = rex "zoom";
               }
