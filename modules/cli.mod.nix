@@ -1,11 +1,21 @@
 { self, ... }:
 {
+  flake.darwinModules.default = self.darwinModules.cli;
+  flake.darwinModules.cli =
+    { lib, ... }:
+    let
+      inherit (lib.lists) singleton;
+    in
+    {
+      nixpkgs.allowedUnfreePackages = singleton "7zz";
+    };
+
   flake.homeModules.default = self.homeModules.cli;
   flake.homeModules.cli =
     { pkgs, ... }:
     {
       packages = [
-        pkgs._7zz
+        (pkgs._7zz.override { enableUnfree = true; })
         pkgs.awscli2
         pkgs.bun
         pkgs.curl
