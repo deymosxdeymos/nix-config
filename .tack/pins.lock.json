@@ -1,7 +1,7 @@
 {
   "$declared": {
     "determinate": "https://flakehub.com/f/DeterminateSystems/determinate/*",
-    "discord-phoenix-patcher": "github:Vendicated/DiscordPhoenixPatcher",
+    "discord-phoenix-patcher": "github:Serenityboy/DiscordPhoenixPatcher/834cb68f0fd95a581ef660f4f493f68240009ba9",
     "flake-parts": "github:hercules-ci/flake-parts",
     "founder": "https://github.com/Cafekery/NativeGPUI/releases/download/{tag}/Founder.zip",
     "ghidra-nixpkgs": "github:NixOS/nixpkgs/6641e07562b9a2d9ea67b331659fbdd42a686c3f",
@@ -31,14 +31,14 @@
   },
   "discord-phoenix-patcher": {
     "type": "github",
-    "owner": "Vendicated",
+    "owner": "Serenityboy",
     "repo": "DiscordPhoenixPatcher",
-    "rev": "d832927885590c29d9d800a48f1cbb631df428ac",
-    "narHash": "sha256-PZliEFn5HHtSTxA3m9dvXgJ24+jKVfTs97WKnpvyZVE=",
-    "lastModified": 1796532547,
+    "rev": "834cb68f0fd95a581ef660f4f493f68240009ba9",
+    "narHash": "sha256-SKx0PffP78IQzX+pYhcMGzWD+Ew3ifV0zieCSjBsaNY=",
+    "lastModified": 1797033675,
     "archive": {
-      "hash": "sha256-nUyIwJIfoXfoL3mt95D7m7yhCmkuVvUgmMrQFWRhfUo=",
-      "outHash": "sha256-Di9u9tukinh/++bCe3CChnEeihcgxC9xeAJbAgpyCg8="
+      "hash": "sha256-Y0XSsUs/MTQ02zsfQm7AyqyWoQOv1ubHzR7ESOWLlBQ=",
+      "outHash": "sha256-pKV+4HhUTYRxPKMGXWQcHDJ+rMbwyEycLyKPB02uVog="
     },
     "public": true
   },

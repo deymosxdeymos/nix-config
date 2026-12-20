@@ -28,11 +28,11 @@
         }:
         stdenvNoCC.mkDerivation (finalAttrs: {
           pname = "discord-phoenix";
-          version = "2.0.2";
+          version = "2.0.101991";
 
           src = fetchurl {
             url = "https://development.dl2.discordapp.net/distro/phoenix/development/osx/arm64/${finalAttrs.version}/full.distro";
-            sha256 = "7b5393f810fe209790514d6ed7881895613e7409e94375abe07ee8a57ea9d233";
+            sha256 = "4abe369982a2b29f14d7c49e0ea9c6ec8d41247dd356fe65e67c2886b2733b7f";
           };
 
           nativeBuildInputs = [

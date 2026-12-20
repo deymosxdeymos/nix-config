@@ -134,10 +134,6 @@ url = "github:Gerg-L/spicetify-nix"
 [inputs.spicetify.follows]
 nixpkgs = "nixpkgs"
 
-[inputs.discord-phoenix-patcher]
-url = "github:Vendicated/DiscordPhoenixPatcher"
-type = "fetch"
-
 [inputs.opencode-dev]
 url = "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-mac-arm64.zip"
 type = "fixed"
@@ -151,6 +147,10 @@ type = "fetch"
 url = "https://anoma.ly/release/spaceman/desktop/dev/macos-arm64"
 type = "fixed"
 unpack = "file"
+
+[inputs.discord-phoenix-patcher]
+url = "github:Serenityboy/DiscordPhoenixPatcher/834cb68f0fd95a581ef660f4f493f68240009ba9"
+type = "fetch"
 
 [inputs.rex]
 url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
