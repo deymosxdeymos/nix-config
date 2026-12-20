@@ -53,4 +53,7 @@ in
 
   config.flake.darwinModules =
     config.flake.homeModules |> mapAttrs (_: module: { home.extraModules = singleton module; });
+
+  config.flake.nixosModules =
+    config.flake.homeModules |> mapAttrs (_: module: { home.extraModules = singleton module; });
 }

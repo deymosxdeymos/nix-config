@@ -24,13 +24,23 @@ let
     |> concatLines;
 in
 {
+  flake.nixosModules.default = self.nixosModules.slop;
+  flake.nixosModules.slop = {
+    nixpkgs.allowedUnfreePackages = singleton "claude-code";
+  };
+
   flake.homeModules.default.imports = [
     self.homeModules.claude-code
     self.homeModules.codex
   ];
 
   flake.homeModules.codex =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       inherit (lib.strings)
         concatMapStringsSep
@@ -41,7 +51,14 @@ in
         ;
     in
     {
-      packages = singleton pkgs.codex;
+      packages =
+        singleton
+        <| (
+          if pkgs.stdenv.hostPlatform.isDarwin then
+            self.packages.${pkgs.stdenv.hostPlatform.system}.codex
+          else
+            pkgs.codex
+        );
 
       xdg.config.files."codex/config.toml".type = "copy";
       xdg.config.files."codex/config.toml".generator = pkgs.writers.writeTOML "codex-config.toml";
@@ -56,7 +73,7 @@ in
 
         tui.screen_reader_detection_done = true;
 
-        projects."/Users/deymos/Developer/gamgen".trust_level = "trusted";
+        projects."${config.directory}/Developer/gamgen".trust_level = "trusted";
       };
 
       xdg.config.files."codex/rules/default.rules".text =
@@ -86,12 +103,14 @@ in
     };
 
   flake.homeModules.claude-code =
-    { lib, ... }:
+    { lib, pkgs, ... }:
     let
       inherit (lib.generators) toJSON;
-      inherit (lib.lists) singleton;
+      inherit (lib.lists) optionals singleton;
     in
     {
+      packages = optionals pkgs.stdenv.hostPlatform.isLinux (singleton pkgs.claude-code);
+
       xdg.config.files."claude-code/CLAUDE.md".text = instructions;
 
       xdg.config.files."claude-code/settings.json".type = "copy";

@@ -1,4 +1,4 @@
-{ self, ... }:
+{ inputs, self, ... }:
 {
   flake.darwinModules.default = self.darwinModules.rex;
   flake.darwinModules.rex = {
@@ -14,6 +14,18 @@
       end
     '';
   };
+
+  flake.nixosModules.default = self.nixosModules.rex;
+  flake.nixosModules.rex =
+    { lib, ... }:
+    let
+      inherit (lib.lists) singleton;
+    in
+    {
+      imports = singleton inputs.rex.nixosModules.default;
+
+      services.rex.enable = true;
+    };
 
   flake.homeModules.default = self.homeModules.rex;
   flake.homeModules.rex = {

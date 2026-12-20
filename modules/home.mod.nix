@@ -56,4 +56,21 @@
           ''}";
       };
     };
+
+  flake.nixosModules.default = self.nixosModules.home;
+  flake.nixosModules.home =
+    { lib, ... }:
+    let
+      inherit (lib.modules) mkAliasOptionModule;
+    in
+    {
+      imports = [
+        inputs.hjem.nixosModules.hjem
+        (mkAliasOptionModule [ "home" ] [ "hjem" ])
+      ];
+
+      home.specialArgs = { inherit lib; };
+
+      home.clobberByDefault = true;
+    };
 }

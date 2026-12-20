@@ -1,7 +1,6 @@
 { self, ... }:
-{
-  flake.darwinModules.default = self.darwinModules.unfree;
-  flake.darwinModules.unfree =
+let
+  unfreeModule =
     { config, lib, ... }:
     let
       inherit (lib.lists) elem;
@@ -23,4 +22,11 @@
       config.nixpkgs.config.allowUnfreePredicate =
         package: elem (getName package) config.nixpkgs.allowedUnfreePackages;
     };
+in
+{
+  flake.darwinModules.default = self.darwinModules.unfree;
+  flake.darwinModules.unfree = unfreeModule;
+
+  flake.nixosModules.default = self.nixosModules.unfree;
+  flake.nixosModules.unfree = unfreeModule;
 }

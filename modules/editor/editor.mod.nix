@@ -5,6 +5,11 @@
     environment.variables.EDITOR = "hx";
   };
 
+  flake.nixosModules.default = self.nixosModules.editor;
+  flake.nixosModules.editor = {
+    environment.variables.EDITOR = "hx";
+  };
+
   flake.homeModules.default = self.homeModules.editor;
   flake.homeModules.editor =
     {
@@ -24,7 +29,11 @@
       inherit (lib.meta) getExe;
       inherit (lib.trivial) const;
 
-      helix = inputs.helix.packages.${osConfig.nixpkgs.hostPlatform.system}.default;
+      helix =
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          inputs.helix.packages.${osConfig.nixpkgs.hostPlatform.system}.default
+        else
+          pkgs.helix;
 
       helixRex = pkgs.writeShellApplication {
         name = "rex-pane";

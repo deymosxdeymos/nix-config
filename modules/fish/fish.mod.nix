@@ -25,6 +25,18 @@
       environment.shells = singleton pkgs.fish;
     };
 
+  flake.nixosModules.default = self.nixosModules.fish;
+  flake.nixosModules.fish =
+    { lib, pkgs, ... }:
+    let
+      inherit (lib.lists) singleton;
+    in
+    {
+      programs.fish.enable = true;
+
+      environment.shells = singleton pkgs.fish;
+    };
+
   flake.homeModules.default = self.homeModules.fish;
   flake.homeModules.fish =
     {

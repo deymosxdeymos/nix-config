@@ -28,6 +28,32 @@
         |> mapAttrs (_: flake: { inherit flake; });
     };
 
+  flake.nixosModules.default = self.nixosModules.nix;
+  flake.nixosModules.nix =
+    { lib, pkgs, ... }:
+    let
+      inherit (lib.attrsets) filterAttrs mapAttrs;
+      inherit (lib.lists) singleton;
+      inherit (lib.trivial) const;
+      inherit (lib.types) isType;
+    in
+    {
+      imports = singleton inputs.determinate.nixosModules.default;
+
+      environment.systemPackages = [
+        pkgs.dix
+        pkgs.nh
+        pkgs.nix-output-monitor
+        inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.tack
+      ];
+
+      nix.settings = (import <| self + /flake.nix).nixConfig;
+
+      nix.registry =
+        filterAttrs (const <| isType "flake") inputs // { default = inputs.nixpkgs; }
+        |> mapAttrs (_: flake: { inherit flake; });
+    };
+
   flake.homeModules.default = self.homeModules.nix;
   flake.homeModules.nix =
     {

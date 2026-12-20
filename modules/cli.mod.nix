@@ -10,9 +10,20 @@
       nixpkgs.allowedUnfreePackages = singleton "7zz";
     };
 
+  flake.nixosModules.default = self.nixosModules.cli;
+  flake.nixosModules.cli = {
+    nixpkgs.allowedUnfreePackages = [
+      "7zz"
+      "uasm"
+    ];
+  };
+
   flake.homeModules.default = self.homeModules.cli;
   flake.homeModules.cli =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
+    let
+      inherit (lib.lists) optionals singleton;
+    in
     {
       packages = [
         (pkgs._7zz.override { enableUnfree = true; })
@@ -32,10 +43,9 @@
         pkgs.jq
         pkgs.nodejs
         pkgs.openssl
-        pkgs.python312
+        (if pkgs.stdenv.hostPlatform.isDarwin then pkgs.python312 else pkgs.python3)
         pkgs.uutils-coreutils-noprefix
         pkgs.uv
-        pkgs.xcodegen
-      ];
+      ] ++ optionals pkgs.stdenv.hostPlatform.isDarwin (singleton pkgs.xcodegen);
     };
 }

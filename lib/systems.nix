@@ -18,4 +18,23 @@
         ];
       };
     };
+
+  systems.nixosSystem =
+    hostName: module:
+    { inputs, ... }:
+    {
+      flake.nixosConfigurations.${hostName} = inputs.nixpkgs.lib.nixosSystem {
+        lib = self;
+
+        modules = [
+          inputs.self.nixosModules.default
+
+          module
+
+          {
+            networking.hostName = hostName;
+          }
+        ];
+      };
+    };
 }

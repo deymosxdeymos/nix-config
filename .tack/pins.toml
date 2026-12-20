@@ -152,3 +152,6 @@ type = "fetch"
 url = "https://anoma.ly/release/spaceman/desktop/dev/macos-arm64"
 type = "fixed"
 unpack = "file"
+
+[inputs.rex]
+url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"

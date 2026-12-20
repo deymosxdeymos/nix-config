@@ -89,4 +89,10 @@ in
     hostName = "devbox.tail8ece44.ts.net";
     user = "cfaicollabs";
   };
+
+  config.flake.machines.kyoto.ssh = {
+    enable = true;
+    hostName = "kyoto.tail8ece44.ts.net";
+    user = "deymos";
+  };
 }
