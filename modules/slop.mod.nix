@@ -63,7 +63,7 @@ in
       xdg.config.files."codex/config.toml".type = "copy";
       xdg.config.files."codex/config.toml".generator = pkgs.writers.writeTOML "codex-config.toml";
       xdg.config.files."codex/config.toml".value = {
-        model = "gpt-6.1-terra";
+        model = "gpt-6.3-astra";
         model_reasoning_effort = "low";
 
         commit_attribution = "";
