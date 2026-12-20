@@ -39,6 +39,7 @@
         pkgs.glslang
         pkgs.gnused
         pkgs.gnutar
+        pkgs.google-cloud-sdk
         pkgs.gzip
         pkgs.jq
         pkgs.nodejs
