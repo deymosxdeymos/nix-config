@@ -24,10 +24,8 @@
 
         enabledExtensions = with spicePkgs.extensions; [
           adblockify
-          beautifulLyrics
           copyToClipboard
           fullAlbumDate
-          fullAppDisplay
           hidePodcasts
           history
           keyboardShortcut
@@ -36,6 +34,7 @@
           showQueueDuration
           shuffle
           songStats
+          spicyLyrics
           trashbin
           volumePercentage
         ];
@@ -44,5 +43,10 @@
           newReleases
         ];
       };
+
+      system.activationScripts.postActivation.text = /* bash */ ''
+        /usr/sbin/chown -R root:admin "/Applications/Nix Apps/Spotify.app"
+        /bin/chmod -R a-w "/Applications/Nix Apps/Spotify.app"
+      '';
     };
 }
