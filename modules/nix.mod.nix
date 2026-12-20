@@ -65,8 +65,8 @@
     }:
     let
       inherit (lib.attrsets) attrNames;
-      inherit (lib.meta) getExe;
-      inherit (lib.strings) concatStringsSep;
+      inherit (lib.meta) getExe getExe';
+      inherit (lib.strings) concatStringsSep optionalString;
     in
     {
       environment.sessionVariables.NH_FLAKE = "${config.directory}/Developer/nix-config";
@@ -96,6 +96,13 @@
       xdg.config.files."fish/conf.d/tack.fish".text = /* fish */ ''
         function tack --wraps tack --description 'tack with the gh token'
             GH_TOKEN=(${getExe pkgs.gh} auth token 2>/dev/null) command tack $argv
+        end
+      ''
+      + optionalString pkgs.stdenv.hostPlatform.isDarwin /* fish */ ''
+
+        function kyoto-switch --description 'sync nix-config and switch kyoto over SSH'
+            ${getExe pkgs.rsync} --archive --delete --exclude '.git' --exclude '.jj' "$NH_FLAKE/" kyoto:/home/deymos/Developer/nix-config/
+            and ${getExe' pkgs.openssh "ssh"} kyoto nh os switch --hostname kyoto --elevation-strategy passwordless /home/deymos/Developer/nix-config $argv
         end
       '';
     };

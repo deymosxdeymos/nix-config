@@ -4,12 +4,28 @@
   flake.darwinModules.ssh-known-hosts = {
     programs.ssh.knownHosts."github.com".publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+
+    programs.ssh.knownHosts.kyoto = {
+      hostNames = [
+        "kyoto"
+        "kyoto.tail8ece44.ts.net"
+      ];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPhTcx5v8mG2gP42XvqDlhA20uEqnPsReRjZr5+QISmn";
+    };
   };
 
   flake.nixosModules.default = self.nixosModules.ssh-known-hosts;
   flake.nixosModules.ssh-known-hosts = {
     programs.ssh.knownHosts."github.com".publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+
+    programs.ssh.knownHosts.kyoto = {
+      hostNames = [
+        "kyoto"
+        "kyoto.tail8ece44.ts.net"
+      ];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPhTcx5v8mG2gP42XvqDlhA20uEqnPsReRjZr5+QISmn";
+    };
   };
 
   flake.homeModules.default = self.homeModules.ssh-client;
