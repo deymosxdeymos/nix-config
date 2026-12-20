@@ -15,7 +15,7 @@
     "nix-darwin": "github:nix-darwin/nix-darwin",
     "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
     "nxnative": "github:seedds/nxnative",
-    "opencode-rune": "https://github.com/anomalyco/opencode-rune/releases/download/{tag}/OpenCode-Rune-0.0.0-dev-{version}-macos-arm64.zip",
+    "opencode-dev": "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-mac-arm64.zip",
     "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
     "spaceman": "https://anoma.ly/release/spaceman/desktop/dev/macos-arm64",
     "spicetify": "github:Gerg-L/spicetify-nix",
@@ -174,13 +174,11 @@
     },
     "public": true
   },
-  "opencode-rune": {
+  "opencode-dev": {
     "type": "fixed",
-    "url": "https://github.com/anomalyco/opencode-rune/releases/download/v0.0.0-dev-543/OpenCode-Rune-0.0.0-dev-543-macos-arm64.zip",
-    "sha256": "sha256-CAOKXqn74VwQ63jKDjCmIluS9sRjELJOk3g4gCxcb3o=",
-    "unpack": "file",
-    "tag": "v0.0.0-dev-543",
-    "version": "543"
+    "url": "https://opencode.ai/files/bin/0.0.0-dev-1507/opencode-desktop-mac-arm64.zip",
+    "sha256": "sha256-LiqSA5+3yPDDXFroe/qb4NRrERYhaFS1GQ6ccWor3vA=",
+    "unpack": "file"
   },
   "rex": {
     "type": "tarball",

@@ -138,11 +138,10 @@ nixpkgs = "nixpkgs"
 url = "github:Vendicated/DiscordPhoenixPatcher"
 type = "fetch"
 
-[inputs.opencode-rune]
-url = "https://github.com/anomalyco/opencode-rune/releases/download/{tag}/OpenCode-Rune-0.0.0-dev-{version}-macos-arm64.zip"
+[inputs.opencode-dev]
+url = "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-mac-arm64.zip"
 type = "fixed"
 unpack = "file"
-tag = "v0.0.0-dev-{version}"
 
 [inputs.nxnative]
 url = "github:seedds/nxnative"

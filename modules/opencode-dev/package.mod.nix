@@ -4,19 +4,18 @@
     { pkgs, lib, ... }:
     let
       inherit (lib.lists) singleton;
-      inherit (lib.strings) removePrefix;
     in
     {
-      packages.opencode-rune = pkgs.callPackage (
+      packages.opencode-dev = pkgs.callPackage (
         {
           stdenvNoCC,
           unzip,
         }:
         stdenvNoCC.mkDerivation {
-          pname = "opencode-rune";
-          version = removePrefix "v" (import ../../.tack)._meta.opencode-rune.tag;
+          pname = "opencode-dev";
+          version = "dev";
 
-          src = inputs.opencode-rune;
+          src = inputs.opencode-dev;
 
           nativeBuildInputs = singleton unzip;
 
@@ -33,16 +32,16 @@
           installPhase = /* bash */ ''
             runHook preInstall
             mkdir --parents "$out/Applications" "$out/bin"
-            cp --recursive "OpenCode (Rune).app" "$out/Applications/"
-            ln --symbolic "$out/Applications/OpenCode (Rune).app/Contents/MacOS/opencode-desktop" "$out/bin/opencode-rune"
+            cp --recursive "OpenCode Dev.app" "$out/Applications/"
+            ln --symbolic "$out/Applications/OpenCode Dev.app/Contents/MacOS/OpenCode Dev" "$out/bin/opencode-dev"
             runHook postInstall
           '';
 
           meta = {
-            description = "Native OpenCode desktop client built with Rune";
-            homepage = "https://github.com/anomalyco/opencode-rune";
+            description = "Native OpenCode desktop client (dev channel)";
+            homepage = "https://github.com/anomalyco/opencode";
             license = lib.licenses.mit;
-            mainProgram = "opencode-rune";
+            mainProgram = "opencode-dev";
             platforms = singleton "aarch64-darwin";
           };
         }
