@@ -86,6 +86,7 @@ let
 
   extensions.avec.id = "kggjnhfbblkeaobciljmjicfmmbgdhmk";
   extensions.control-panel-for-twitter.id = "kpmjjdhbcfebfjgdnpjagcndoelnidfj";
+  extensions.control-panel-for-youtube.id = "lodcanccmfbpjjpnngindkkmiehimile";
   extensions.refined-github.id = "hlepfoohegkhhmjieoechaddaejaokhf";
 
   policy = {
