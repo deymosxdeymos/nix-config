@@ -18,7 +18,16 @@ in
           "usb_storage"
           "sd_mod"
         ];
-        boot.kernelModules = singleton "kvm-amd";
+        boot.kernelPackages = pkgs.linuxPackages_latest;
+        boot.kernelParams = singleton "amd_pstate=active";
+        boot.kernelModules = [
+          "kvm-amd"
+          "tcp_bbr"
+        ];
+
+        powerManagement.cpuFreqGovernor = "performance";
+
+        services.irqbalance.enable = true;
 
         hardware.enableRedistributableFirmware = true;
         hardware.cpu.amd.updateMicrocode = config.hardware.enableRedistributableFirmware;
@@ -28,7 +37,7 @@ in
           fsType = "btrfs";
           options = [
             "subvol=@"
-            "compress=zstd"
+            "compress=zstd:1"
             "noatime"
           ];
         };
@@ -38,7 +47,7 @@ in
           fsType = "btrfs";
           options = [
             "subvol=@nix"
-            "compress=zstd"
+            "compress=zstd:1"
             "noatime"
           ];
         };
@@ -48,7 +57,7 @@ in
           fsType = "btrfs";
           options = [
             "subvol=@home"
-            "compress=zstd"
+            "compress=zstd:1"
             "noatime"
           ];
         };
@@ -62,12 +71,54 @@ in
           ];
         };
 
+        services.btrfs.autoScrub.enable = true;
+        services.btrfs.autoScrub.interval = "monthly";
+
+        boot.tmp.cleanOnBoot = true;
+
+        systemd.tmpfiles.rules = [
+          "e /tmp - - - 7d"
+          "e /home/deymos/Developer/*/e2e/.runs - - - 3d"
+          "e /home/deymos/.cache/playwright - - - 14d"
+        ];
+
         zramSwap.enable = true;
+        zramSwap.algorithm = "zstd";
+        zramSwap.memoryPercent = 100;
+        zramSwap.priority = 100;
+
+        systemd.oomd.enable = false;
+
+        services.earlyoom.enable = true;
+        services.earlyoom.freeMemThreshold = 5;
+        services.earlyoom.freeMemKillThreshold = 2;
+        services.earlyoom.freeSwapThreshold = 10;
+        services.earlyoom.freeSwapKillThreshold = 5;
+        services.earlyoom.reportInterval = 0;
+        services.earlyoom.extraArgs = [
+          "-g"
+          "--avoid"
+          "(^|/)(sshd|tailscaled|rex|t3code-desktop|t3|cli-proxy-api|amp|capy|drive-fuse|systemd|systemd-journal|NetworkManager|postgres)$"
+          "--prefer"
+          "(^|/)(chromium|chrome|bun|node|tsgo|esbuild)$"
+        ];
 
         boot.kernel.sysctl = {
           "fs.inotify.max_user_watches" = 1048576;
           "fs.inotify.max_user_instances" = 8192;
+          "net.core.default_qdisc" = "fq";
+          "net.core.rmem_max" = 16777216;
+          "net.core.wmem_max" = 16777216;
+          "net.ipv4.tcp_congestion_control" = "bbr";
+          "net.ipv4.tcp_fastopen" = 3;
+          "net.ipv4.tcp_rmem" = "4096 87380 16777216";
+          "net.ipv4.tcp_wmem" = "4096 65536 16777216";
           "vm.max_map_count" = 262144;
+          "vm.page-cluster" = 0;
+          "vm.swappiness" = 180;
+          "vm.vfs_cache_pressure" = 50;
+          "vm.watermark_boost_factor" = 0;
+          "vm.watermark_scale_factor" = 125;
         };
 
         programs.nix-ld.enable = true;
@@ -101,11 +152,22 @@ in
           pkgs.zlib
         ];
 
+        nix.settings.keep-derivations = true;
+        nix.settings.keep-outputs = true;
+        nix.settings.max-free = 30 * 1024 * 1024 * 1024;
+        nix.settings.min-free = 10 * 1024 * 1024 * 1024;
         nix.settings.trusted-users = [
-          "root"
           "deymos"
           "@wheel"
         ];
+
+        nix.gc.automatic = true;
+        nix.gc.dates = "weekly";
+        nix.gc.options = "--delete-older-than 14d";
+        nix.gc.randomizedDelaySec = "45min";
+
+        nix.optimise.automatic = true;
+        nix.optimise.dates = singleton "weekly";
 
         security.pam.loginLimits = [
           {
@@ -127,11 +189,27 @@ in
         networking.firewall.enable = true;
         networking.firewall.trustedInterfaces = singleton "tailscale0";
 
+        services.resolved.enable = true;
+        services.resolved.settings.Resolve.DNSSEC = false;
+        services.resolved.settings.Resolve.LLMNR = false;
+
         services.tailscale.enable = true;
+        services.tailscale.openFirewall = true;
 
         services.openssh.enable = true;
         services.openssh.settings.PasswordAuthentication = false;
         services.openssh.settings.PermitRootLogin = "no";
+
+        virtualisation.docker.enable = true;
+        virtualisation.docker.enableOnBoot = false;
+        virtualisation.docker.storageDriver = "overlay2";
+        virtualisation.docker.autoPrune.enable = true;
+        virtualisation.docker.autoPrune.dates = "weekly";
+        virtualisation.docker.autoPrune.flags = [
+          "--all"
+          "--filter"
+          "label!=amp.orb=true"
+        ];
 
         programs.mosh.enable = true;
 
@@ -147,6 +225,7 @@ in
           shell = pkgs.fish;
           linger = true;
           extraGroups = [
+            "docker"
             "networkmanager"
             "rex"
             "wheel"
