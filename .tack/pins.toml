@@ -154,3 +154,8 @@ type = "fetch"
 
 [inputs.rex]
 url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+
+[inputs.amp-app]
+url = "https://static.ampcode.com/mac/latest.dmg"
+type = "fixed"
+unpack = "file"
