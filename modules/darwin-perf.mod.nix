@@ -21,7 +21,6 @@
         "${home}/.npm"
         "${home}/.claude"
         "${home}/.vibe"
-        "${home}/.orbstack"
       ];
 
       spotlightExclusionScript = pkgs.writeShellScript "configure-spotlight-exclusions" /* bash */ ''

@@ -21,9 +21,7 @@
       homebrew.casks = [
         "altserver"
         "claude-code@latest"
-        "google-gemini"
         "raycast"
-        "shottr"
         "tailscale-app"
       ];
 

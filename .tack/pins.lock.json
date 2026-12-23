@@ -4,7 +4,6 @@
     "determinate": "https://flakehub.com/f/DeterminateSystems/determinate/*",
     "discord-phoenix-patcher": "github:Serenityboy/DiscordPhoenixPatcher/834cb68f0fd95a581ef660f4f493f68240009ba9",
     "flake-parts": "github:hercules-ci/flake-parts",
-    "founder": "https://github.com/Cafekery/NativeGPUI/releases/download/{tag}/Founder.zip",
     "ghidra-nixpkgs": "github:NixOS/nixpkgs/6641e07562b9a2d9ea67b331659fbdd42a686c3f",
     "helium": "github:amaanq/helium-flake",
     "helix": "github:helix-editor/helix",
@@ -57,14 +56,6 @@
     "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
     "lastModified": 1796169493,
     "public": true
-  },
-  "founder": {
-    "type": "fixed",
-    "url": "https://github.com/Cafekery/NativeGPUI/releases/download/v0.1.2/Founder.zip",
-    "sha256": "sha256-hgEn175RcVCzx1SB4Cae+pIdVuUcUyJQNlUF6MXdjts=",
-    "unpack": "file",
-    "tag": "v0.1.2",
-    "version": "0.1.2"
   },
   "ghidra-nixpkgs": {
     "type": "github",
