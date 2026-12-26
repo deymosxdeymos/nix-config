@@ -1,6 +1,6 @@
 {
   "$declared": {
-    "amp-app": "https://static.ampcode.com/mac/latest.dmg",
+    "amp-app": "https://static.ampcode.com/mac/Amp-{version}.dmg",
     "determinate": "https://flakehub.com/f/DeterminateSystems/determinate/*",
     "discord-phoenix-patcher": "github:Serenityboy/DiscordPhoenixPatcher/834cb68f0fd95a581ef660f4f493f68240009ba9",
     "flake-parts": "github:hercules-ci/flake-parts",
@@ -25,9 +25,11 @@
   },
   "amp-app": {
     "type": "fixed",
-    "url": "https://static.ampcode.com/mac/latest.dmg",
-    "sha256": "sha256-xd+GydAku5vu7EZZK1fDRRCcAOecK0SHf5o6fOhh6gw=",
-    "unpack": "file"
+    "url": "https://static.ampcode.com/mac/Amp-1.0-1856.dmg",
+    "sha256": "sha256-jt5QeLd/d56gVJ7fm2UHQCi+GlpreRtBPtNt0+Y+06o=",
+    "unpack": "file",
+    "tag": "Amp-1.0-1856.dmg",
+    "version": "1.0-1856"
   },
   "determinate": {
     "type": "tarball",

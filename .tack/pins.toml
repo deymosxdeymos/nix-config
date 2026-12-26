@@ -151,6 +151,8 @@ type = "fetch"
 url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
 
 [inputs.amp-app]
-url = "https://static.ampcode.com/mac/latest.dmg"
+url = "https://static.ampcode.com/mac/Amp-{version}.dmg"
 type = "fixed"
 unpack = "file"
+tag = "Amp-{version}.dmg"
+tags_from = "https://static.ampcode.com/mac/appcast.xml"
