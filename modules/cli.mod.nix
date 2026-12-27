@@ -1,4 +1,4 @@
-{ self, ... }:
+{ inputs, self, ... }:
 {
   flake.darwinModules.default = self.darwinModules.cli;
   flake.darwinModules.cli =
@@ -23,6 +23,8 @@
     { lib, pkgs, ... }:
     let
       inherit (lib.lists) optionals singleton;
+
+      devenv = inputs.devenv-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.devenv;
     in
     {
       packages = [
@@ -30,7 +32,7 @@
         pkgs.awscli2
         pkgs.bun
         pkgs.curl
-        pkgs.devenv
+        devenv
         pkgs.diffutils
         pkgs.fd
         pkgs.findutils

@@ -21,7 +21,8 @@
     "spicetify": "github:Gerg-L/spicetify-nix",
     "tack": "github:manic-systems/tack",
     "tstack": "github:t3dotgg/tstack",
-    "ublock": "github:imputnet/uBlock"
+    "ublock": "github:imputnet/uBlock",
+    "devenv-nixpkgs": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575"
   },
   "amp-app": {
     "type": "fixed",
@@ -234,6 +235,15 @@
       "hash": "sha256-02vLS79hkXr09LpgyZ1wlsj+8YWYkN4Q6Vkvtmkd4x8=",
       "outHash": "sha256-k3/U/XRaW8ss/EyWw5VMiJC+Ba1kOdDg0WD7PrVFwSc="
     },
+    "public": true
+  },
+  "devenv-nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+    "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+    "lastModified": 1797493581,
     "public": true
   }
 }
