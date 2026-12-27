@@ -159,3 +159,8 @@ tags_from = "https://static.ampcode.com/mac/appcast.xml"
 
 [inputs.devenv-nixpkgs]
 url = "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575"
+
+[inputs.hex]
+url = "https://anoma.ly/release/hex/desktop/beta/macos-arm64"
+type = "fixed"
+unpack = "file"

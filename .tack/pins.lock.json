@@ -2,11 +2,13 @@
   "$declared": {
     "amp-app": "https://static.ampcode.com/mac/Amp-{version}.dmg",
     "determinate": "https://flakehub.com/f/DeterminateSystems/determinate/*",
+    "devenv-nixpkgs": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575",
     "discord-phoenix-patcher": "github:Serenityboy/DiscordPhoenixPatcher/834cb68f0fd95a581ef660f4f493f68240009ba9",
     "flake-parts": "github:hercules-ci/flake-parts",
     "ghidra-nixpkgs": "github:NixOS/nixpkgs/6641e07562b9a2d9ea67b331659fbdd42a686c3f",
     "helium": "github:amaanq/helium-flake",
     "helix": "github:helix-editor/helix",
+    "hex": "https://anoma.ly/release/hex/desktop/beta/macos-arm64",
     "hjem": "github:feel-co/hjem",
     "homebrew": "github:zhaofengli/nix-homebrew",
     "homebrew-anomalyco": "github:anomalyco/homebrew-tap",
@@ -21,8 +23,7 @@
     "spicetify": "github:Gerg-L/spicetify-nix",
     "tack": "github:manic-systems/tack",
     "tstack": "github:t3dotgg/tstack",
-    "ublock": "github:imputnet/uBlock",
-    "devenv-nixpkgs": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575"
+    "ublock": "github:imputnet/uBlock"
   },
   "amp-app": {
     "type": "fixed",
@@ -37,6 +38,15 @@
     "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/determinate/3.26.0/01a2a4c9-e20e-70a0-b12e-fbe202d3d841/source.tar.gz?rev=0708f5aebb7de7751ac1b4af184a103d086bf3d0&revCount=462",
     "narHash": "sha256-vHqby6typV06rd1tQu1dqCdygAdj4pWCUo8E2Ta5hU0=",
     "lastModified": 1798061025
+  },
+  "devenv-nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+    "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+    "lastModified": 1797493581,
+    "public": true
   },
   "discord-phoenix-patcher": {
     "type": "github",
@@ -86,6 +96,12 @@
     "narHash": "sha256-jdHB5/uvwrlDis0ER0b6EfqElXqwJUSOj9g1fdxUqGQ=",
     "lastModified": 1796020228,
     "public": true
+  },
+  "hex": {
+    "type": "fixed",
+    "url": "https://anoma.ly/release/hex/files/02fdf49733e0037e8a9edf4f230cd17775c181fa40af4f9c9d28973803eabfec/Hex.zip",
+    "sha256": "sha256-Av30lzPgA36Knt9PIwzRd3XBgfpAr0+cnSiXOAPqv+w=",
+    "unpack": "file"
   },
   "hjem": {
     "type": "github",
@@ -235,15 +251,6 @@
       "hash": "sha256-02vLS79hkXr09LpgyZ1wlsj+8YWYkN4Q6Vkvtmkd4x8=",
       "outHash": "sha256-k3/U/XRaW8ss/EyWw5VMiJC+Ba1kOdDg0WD7PrVFwSc="
     },
-    "public": true
-  },
-  "devenv-nixpkgs": {
-    "type": "github",
-    "owner": "NixOS",
-    "repo": "nixpkgs",
-    "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
-    "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
-    "lastModified": 1797493581,
     "public": true
   }
 }
