@@ -21,7 +21,6 @@
       homebrew.casks = [
         "altserver"
         "claude-code@latest"
-        "raycast"
         "tailscale-app"
       ];
 
