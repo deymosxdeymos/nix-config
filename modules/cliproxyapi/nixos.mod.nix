@@ -113,8 +113,8 @@
           WorkingDirectory = "%h";
           ExecStartPre = getExe prepare;
           ExecStart = "${getExe cliproxyapi} --config %h/.local/share/cliproxyapi/config.yaml";
-          MemoryHigh = "3G";
-          MemoryMax = "4.5G";
+          MemoryHigh = "5G";
+          MemoryMax = "6.5G";
           MemorySwapMax = "2G";
           OOMScoreAdjust = -500;
           Restart = "always";
@@ -124,7 +124,7 @@
 
       systemd.tmpfiles.rules = [
         "e /home/deymos/.local/share/cliproxyapi/agy-accounts/*/.gemini/antigravity-cli/brain - - - 7d"
-        "e /home/deymos/.local/share/cliproxyapi/logs - - - 7d"
+        "e /home/deymos/.local/share/cliproxyapi/auths/logs - - - 7d"
       ];
     };
 }

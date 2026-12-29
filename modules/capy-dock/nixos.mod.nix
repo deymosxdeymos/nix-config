@@ -35,8 +35,9 @@
         serviceConfig = {
           WorkingDirectory = "%h/Developer";
           ExecStart = "${getExe capyDock} dock --dir %h/Developer/gamgen";
-          OOMScoreAdjust = -500;
-          Restart = "on-failure";
+          OOMPolicy = "continue";
+          OOMScoreAdjust = 0;
+          Restart = "always";
           RestartSec = 5;
         };
       };

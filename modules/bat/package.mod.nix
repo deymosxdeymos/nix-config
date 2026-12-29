@@ -16,12 +16,12 @@
     {
       packages.bat-cat = pkgs.callPackage (
         {
-          stdenv,
+          clangStdenv,
           makeWrapper,
           bat,
           less,
         }:
-        stdenv.mkDerivation {
+        clangStdenv.mkDerivation {
           pname = "bat-cat";
           version = "0.1.0";
 
@@ -45,7 +45,7 @@
             export BLOOD_CACHE_DIR="$TMPDIR/blood-cache"
             export BLOOD_TOOLCHAIN=local
             export BLOOD_TOOLCHAIN_AUTO=0
-            export BLOOD_CC="${stdenv.cc}/bin/cc"
+            export BLOOD_CC="${clangStdenv.cc}/bin/cc"
             blood build --release --offline bat_cat.main -o bat-cat
             runHook postBuild
           '';
@@ -56,7 +56,7 @@
             export BLOOD_CACHE_DIR="$TMPDIR/blood-cache"
             export BLOOD_TOOLCHAIN=local
             export BLOOD_TOOLCHAIN_AUTO=0
-            export BLOOD_CC="${stdenv.cc}/bin/cc"
+            export BLOOD_CC="${clangStdenv.cc}/bin/cc"
             blood test
             runHook postCheck
           '';

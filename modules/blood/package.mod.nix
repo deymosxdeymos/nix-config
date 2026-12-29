@@ -56,7 +56,7 @@
 
           src = inputs.${pinName};
 
-          nativeBuildInputs = singleton makeWrapper;
+          nativeBuildInputs = singleton makeWrapper ++ optionals isLinux (singleton pkgs.autoPatchelfHook);
 
           unpackPhase = /* bash */ ''
             runHook preUnpack
@@ -67,7 +67,7 @@
           sourceRoot = ".";
           dontConfigure = true;
           dontBuild = true;
-          dontFixup = true;
+          dontFixup = !isLinux;
 
           installPhase = /* bash */ ''
             runHook preInstall

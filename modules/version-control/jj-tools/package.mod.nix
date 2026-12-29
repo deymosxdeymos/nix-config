@@ -16,12 +16,12 @@
     {
       packages.jj-tools = pkgs.callPackage (
         {
-          stdenv,
+          clangStdenv,
           makeWrapper,
           jujutsu,
           gh,
         }:
-        stdenv.mkDerivation {
+        clangStdenv.mkDerivation {
           pname = "jj-tools";
           version = "0.1.0";
 
@@ -45,7 +45,7 @@
             export BLOOD_CACHE_DIR="$TMPDIR/blood-cache"
             export BLOOD_TOOLCHAIN=local
             export BLOOD_TOOLCHAIN_AUTO=0
-            export BLOOD_CC="${stdenv.cc}/bin/cc"
+            export BLOOD_CC="${clangStdenv.cc}/bin/cc"
             blood build --release --offline jj_tools.jj_open.main -o jj-open
             blood build --release --offline jj_tools.jj_fork.main -o jj-fork
             runHook postBuild
@@ -57,7 +57,7 @@
             export BLOOD_CACHE_DIR="$TMPDIR/blood-cache"
             export BLOOD_TOOLCHAIN=local
             export BLOOD_TOOLCHAIN_AUTO=0
-            export BLOOD_CC="${stdenv.cc}/bin/cc"
+            export BLOOD_CC="${clangStdenv.cc}/bin/cc"
             blood test
             runHook postCheck
           '';

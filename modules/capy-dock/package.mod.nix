@@ -23,11 +23,11 @@
         }:
         stdenvNoCC.mkDerivation (finalAttrs: {
           pname = "capy-dock";
-          version = "0.13.0";
+          version = "0.14.1";
 
           src = fetchurl {
             url = "https://d1lfowv2t69uz0.cloudfront.net/stable/dock/${finalAttrs.version}/capy-dock-linux-x64.tar.gz";
-            hash = "sha256-t5e+myDS7ev/36uFuj9d4id3WPLzr4Cj1qZYKXClmhU=";
+            hash = "sha256-fKmsF9bj1idkCOW2eUszNhw6xJMZaLlK3xIGRxIwHyQ=";
           };
 
           sourceRoot = ".";

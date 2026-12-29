@@ -90,15 +90,15 @@ in
         systemd.oomd.enable = false;
 
         services.earlyoom.enable = true;
-        services.earlyoom.freeMemThreshold = 5;
-        services.earlyoom.freeMemKillThreshold = 2;
-        services.earlyoom.freeSwapThreshold = 10;
-        services.earlyoom.freeSwapKillThreshold = 5;
+        services.earlyoom.freeMemThreshold = 8;
+        services.earlyoom.freeMemKillThreshold = 4;
+        services.earlyoom.freeSwapThreshold = 25;
+        services.earlyoom.freeSwapKillThreshold = 15;
         services.earlyoom.reportInterval = 0;
         services.earlyoom.extraArgs = [
           "-g"
           "--avoid"
-          "(^|/)(sshd|tailscaled|rex|t3code-desktop|t3|cli-proxy-api|amp|capy|drive-fuse|systemd|systemd-journal|NetworkManager|postgres)$"
+          "(^|/)(sshd|tailscaled|rex|t3code-desktop|t3|cli-proxy-api|agy|amp|capy|drive-fuse|systemd|systemd-journal|dbus-broker|dbus-broker-launcher|NetworkManager|postgres)$"
           "--prefer"
           "(^|/)(chromium|chrome|bun|node|tsgo|esbuild)$"
         ];
