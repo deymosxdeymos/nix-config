@@ -16,12 +16,12 @@
     {
       packages.kyoto-sync-subs = pkgs.callPackage (
         {
-          stdenv,
+          clangStdenv,
           makeWrapper,
           openssh,
           sqlite,
         }:
-        stdenv.mkDerivation {
+        clangStdenv.mkDerivation {
           pname = "kyoto-sync-subs";
           version = "0.1.0";
 
@@ -45,7 +45,7 @@
             export BLOOD_CACHE_DIR="$TMPDIR/blood-cache"
             export BLOOD_TOOLCHAIN=local
             export BLOOD_TOOLCHAIN_AUTO=0
-            export BLOOD_CC="${stdenv.cc}/bin/cc"
+            export BLOOD_CC="${clangStdenv.cc}/bin/cc"
             blood build --release --offline kyoto_sync_subs.main -o kyoto-sync-subs
             runHook postBuild
           '';
@@ -56,7 +56,7 @@
             export BLOOD_CACHE_DIR="$TMPDIR/blood-cache"
             export BLOOD_TOOLCHAIN=local
             export BLOOD_TOOLCHAIN_AUTO=0
-            export BLOOD_CC="${stdenv.cc}/bin/cc"
+            export BLOOD_CC="${clangStdenv.cc}/bin/cc"
             blood test
             runHook postCheck
           '';
