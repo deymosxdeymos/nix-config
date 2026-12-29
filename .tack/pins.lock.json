@@ -22,7 +22,6 @@
     "opencode-dev": "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-mac-arm64.zip",
     "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
     "spaceman": "https://anoma.ly/release/spaceman/desktop/dev/macos-arm64",
-    "spicetify": "github:Gerg-L/spicetify-nix",
     "switchblade": "https://anoma.ly/release/switchblade/desktop/stable/macos-arm64",
     "tack": "github:manic-systems/tack",
     "torrential-darwin": "https://github.com/nexxeln/torrential/releases/download/{tag}/torrential-aarch64-apple-darwin.tar.gz",
@@ -229,15 +228,6 @@
     "url": "https://anoma.ly/release/spaceman/files/5d35579a6c70b63b522466f444561bbf2e05565ad015b1eb480e8af56ddc0000/Spaceman.zip",
     "sha256": "sha256-XTVXmmxwtjtSJGb0RFYbvy4FVlrQFbHrSA6K9W3cAAA=",
     "unpack": "file"
-  },
-  "spicetify": {
-    "type": "github",
-    "owner": "Gerg-L",
-    "repo": "spicetify-nix",
-    "rev": "b2b934c6e904ef3dfb7096f5f3be625f5fe579f5",
-    "narHash": "sha256-G25JXSMhw4XQcTREh7YWob7jAt6KvJ2tV8obz+8WPeQ=",
-    "lastModified": 1798369371,
-    "public": true
   },
   "switchblade": {
     "type": "fixed",

@@ -32,7 +32,7 @@
           installPhase = /* bash */ ''
             runHook preInstall
             mkdir --parents "$out/Applications" "$out/bin"
-            cp --archive Switchblade.app "$out/Applications/"
+            cp --recursive Switchblade.app "$out/Applications/"
             printf '#!/bin/sh\nexec "%s/Applications/Switchblade.app/Contents/MacOS/switchblade" "$@"\n' "$out" > "$out/bin/switchblade"
             chmod 0755 "$out/bin/switchblade"
             runHook postInstall

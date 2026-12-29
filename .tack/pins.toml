@@ -123,12 +123,6 @@ url = "github:amaanq/helium-flake"
 [inputs.helium.follows]
 nixpkgs = "nixpkgs"
 
-[inputs.spicetify]
-url = "github:Gerg-L/spicetify-nix"
-
-[inputs.spicetify.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.opencode-dev]
 url = "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-mac-arm64.zip"
 type = "fixed"
