@@ -1,0 +1,34 @@
+namespace editor_shims.typescript_server
+
+pub fn is_ts_go_version(stdout: str) -> bool {
+    for line in stdout.lines() {
+        if line.starts_with("Version 7") || line.starts_with("Version 8") || line.starts_with("Version 9") {
+            return true
+        }
+    }
+    false
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process } {
+    let cwd = editor_shims.common.current_dir()
+    if editor_shims.common.find_local_bin(cwd, "tsc") is .Some(tsc_path) {
+        let cmd = std.sys.command(tsc_path)
+        std.sys.arg(mut cmd, "--version")
+        cmd.stdout = .Capture
+        cmd.stderr = .Null
+        let use_tsgo = try {
+            let out = std.sys.Process.run_status(cmd)?
+            out.status is .Code { code: 0 } && is_ts_go_version(out.stdout)
+        } catch {
+            std.sys.IoError { .. } => false,
+        }
+        if use_tsgo {
+            let argv: Vec<str> = [tsc_path, "--lsp", "--stdio"]
+            return editor_shims.common.run_inherited(argv)
+        }
+    }
+
+    let tsls = std.sys.Env.var("TYPESCRIPT_LANGUAGE_SERVER") ?? "typescript-language-server"
+    let argv: Vec<str> = [tsls, "--stdio"]
+    editor_shims.common.run_inherited(argv)
+}

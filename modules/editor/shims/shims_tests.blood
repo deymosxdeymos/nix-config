@@ -1,0 +1,71 @@
+namespace editor_shims
+
+priv fn write_executable(path: str, body: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd = std.sys.Fs.open(path, .ReadWriteCreateTrunc)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, body)?
+    std.sys.set_file_mode(fd, 493u32)?
+}
+
+test "is_ts_go_version matches 7-9 and rejects older" {
+    assert editor_shims.typescript_server.is_ts_go_version("Version 7.0.0-dev\n")
+    assert editor_shims.typescript_server.is_ts_go_version("Version 8.1.2\n")
+    assert editor_shims.typescript_server.is_ts_go_version("Version 9.0.0")
+    assert !editor_shims.typescript_server.is_ts_go_version("Version 5.8.3\n")
+    assert !editor_shims.typescript_server.is_ts_go_version("Version 6.0.0\n")
+    assert !editor_shims.typescript_server.is_ts_go_version("foo Version 7.0.0\n")
+}
+
+test "find_local_bin walks ancestors for executable" {
+    provide { std.sys.Host } {
+        let dir = std.r#test.TempDir.with_prefix("shims-walk")?
+        defer std.r#test.TempDir.close(move dir)?
+        let bin_dir = dir.join("node_modules/.bin")?
+        let nested = dir.join("packages/app/src")?
+        std.sys.Fs.make_dir_all(bin_dir)?
+        std.sys.Fs.make_dir_all(nested)?
+        let tool = std.path.join(bin_dir, "oxfmt")
+        write_executable(tool, "#!/bin/sh\nexit 0\n")?
+
+        let found = editor_shims.common.find_local_bin(nested, "oxfmt")
+        assert found is .Some(p) && p == tool
+        assert editor_shims.common.find_local_bin(nested, "missing-bin") is .None
+    }
+}
+
+test "oxfmt_or_cat preserves trailing newlines and NUL bytes on fallback" {
+    provide { std.sys.Host } {
+        let dir = std.r#test.TempDir.with_prefix("shims-bytes")?
+        defer std.r#test.TempDir.close(move dir)?
+        let raw = std.bytes.Bytes.new()
+        raw.push_str("const a = 1;")
+        raw.push_byte(0u8)
+        raw.push_str("tail\n\n\n")
+        let out = editor_shims.oxfmt_or_cat.format_or_passthrough(dir.path(), [], raw)
+        assert out.view_of() == raw.view_of()
+    }
+}
+
+test "oxfmt_or_cat preserves raw bytes from formatter and falls back on nonzero" {
+    provide { std.sys.Host } {
+        let dir = std.r#test.TempDir.with_prefix("shims-fmt")?
+        defer std.r#test.TempDir.close(move dir)?
+        let bin_dir = dir.join("node_modules/.bin")?
+        std.sys.Fs.make_dir_all(bin_dir)?
+
+        let ok_tool = std.path.join(bin_dir, "oxfmt")
+        write_executable(ok_tool, "#!/bin/sh\ncat\n")?
+
+        let raw = std.bytes.Bytes.new()
+        raw.push_str("line1\n")
+        raw.push_byte(0u8)
+        raw.push_str("line2\n\n")
+        let formatted = editor_shims.oxfmt_or_cat.format_or_passthrough(dir.path(), [], raw)
+        assert formatted.view_of() == raw.view_of()
+
+        write_executable(ok_tool, "#!/bin/sh\nprintf 'partial'\nexit 1\n")?
+
+        let fallback = editor_shims.oxfmt_or_cat.format_or_passthrough(dir.path(), [], raw)
+        assert fallback.view_of() == raw.view_of()
+    }
+}

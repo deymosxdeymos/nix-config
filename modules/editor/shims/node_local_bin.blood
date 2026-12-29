@@ -1,0 +1,17 @@
+namespace editor_shims.node_local_bin
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process } {
+    let args = std.os.args()
+    if args.is_empty() {
+        return 127
+    }
+    let cwd = editor_shims.common.current_dir()
+    let .Some(bin_path) = editor_shims.common.find_local_bin(cwd, args[0]) else {
+        return 127
+    }
+    let argv: Vec<str> = [move bin_path]
+    for i in 1..args.len() {
+        argv.push(args[i].clone())
+    }
+    editor_shims.common.run_inherited(argv)
+}

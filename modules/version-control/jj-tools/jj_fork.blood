@@ -1,0 +1,31 @@
+namespace jj_tools.jj_fork
+
+pub fn main() -> u8 needs { std.sys.Process, std.sys.Stdio } {
+    let remotes = jj_tools.common.run_capture("jj", ["git", "remote", "list"], "") ?? ""
+    if !jj_tools.common.has_remote_name(remotes, "upstream") {
+        let rc = jj_tools.common.run_inherited(["jj", "git", "remote", "rename", "origin", "upstream"], "")
+        if rc != 0 {
+            return rc
+        }
+    }
+
+    let remotes_after = jj_tools.common.run_capture("jj", ["git", "remote", "list"], "") ?? ""
+    if !jj_tools.common.has_remote_name(remotes_after, "origin") {
+        let rc = jj_tools.common.run_inherited(["gh", "repo", "fork", "--remote", "--remote-name", "origin"], "")
+        if rc != 0 {
+            return rc
+        }
+    }
+
+    let fetch_rc = jj_tools.common.run_inherited(["jj", "git", "fetch"], "")
+    if fetch_rc != 0 {
+        return fetch_rc
+    }
+
+    let .Some(trunk_raw) = jj_tools.common.run_capture("jj", ["config", "get", "revset-aliases.\"trunk()\""], "") else {
+        std.sys.Stdio.eprintln("jj-fork: failed to read revset-aliases.\"trunk()\"")
+        return 1
+    }
+    let trunk_name = jj_tools.common.extract_trunk_bookmark(trunk_raw)
+    jj_tools.common.run_inherited(["jj", "bookmark", "track", trunk_name], "")
+}

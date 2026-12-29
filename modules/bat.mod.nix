@@ -15,35 +15,17 @@
         MANROFFOPT = "-c";
         MANPAGER =
           getExe
-          <| pkgs.writers.writeNuBin "man-pager" /* nu */ ''
-            ^${getExe pkgs.unixtools.col} -bx
-            | ^${getExe pkgs.bat} --language man --plain --color always
-            | ^$env.PAGER
+          <| pkgs.writeShellScriptBin "man-pager" /* sh */ ''
+            ${getExe pkgs.unixtools.col} -bx \
+              | ${getExe pkgs.bat} --language man --plain --color always \
+              | "$PAGER"
           '';
         JJ_PAGER = variables.PAGER;
         PAGER = getExe pkgs.less;
       });
 
       xdg.config.files."fish/conf.d/bat.fish".text = /* fish */ ''
-        alias cat ${
-          getExe
-          <| pkgs.writers.writeNuBin "cat" /* nu */ ''
-            def --wrapped main [...arguments: string] {
-              let split = $arguments | group-by {|arg| if ($arg | path exists) { "files" } else { "options" } }
-
-              match ($split.files? | default [] | length) {
-                1 if (is-terminal --stdout) => {
-                  $env.LESSOPEN = $"||${getExe pkgs.bat} ($split.options? | default [] | str join ' ') --color always -- %s"
-                  exec $env.PAGER ...$split.files
-                }
-
-                _ => {
-                  exec ${getExe pkgs.bat} ...$arguments
-                }
-              }
-            }
-          ''
-        }
+        alias cat ${getExe self.packages.${pkgs.stdenv.hostPlatform.system}.bat-cat}
       '';
 
       packages = [

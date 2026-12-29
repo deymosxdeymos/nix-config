@@ -21,6 +21,10 @@
         "${home}/.npm"
         "${home}/.claude"
         "${home}/.vibe"
+        "${home}/.capy"
+        "${home}/.local/share"
+        "${home}/.config/claude-code"
+        "${home}/.config/codex"
       ];
 
       spotlightExclusionScript = pkgs.writeShellScript "configure-spotlight-exclusions" /* bash */ ''

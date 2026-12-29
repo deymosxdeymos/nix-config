@@ -1,0 +1,5 @@
+Package {
+    name: "jj_tools"
+    entry: "jj_tools.jj_open.main"
+    toolchain: "0.0.26"
+}

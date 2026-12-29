@@ -1,0 +1,81 @@
+namespace kyoto_sync_subs
+
+test "parse_cli handles flags and rejects unknown args" {
+    let d = kyoto_sync_subs.logic.parse_cli([])?
+    assert !d.dry_run
+    assert !d.apply_remote
+    assert !d.help
+    assert d.only == kyoto_sync_subs.logic.DEFAULT_PROVIDERS
+
+    let a = kyoto_sync_subs.logic.parse_cli(["--dry-run", "--only", "claude,settings"])?
+    assert a.dry_run
+    assert kyoto_sync_subs.logic.want_provider(a.only, "claude")
+    assert kyoto_sync_subs.logic.want_provider(a.only, "settings")
+    assert !kyoto_sync_subs.logic.want_provider(a.only, "codex")
+
+    let b = kyoto_sync_subs.logic.parse_cli(["--only=mistral"])?
+    assert kyoto_sync_subs.logic.want_provider(b.only, "mistral")
+    assert !kyoto_sync_subs.logic.want_provider(b.only, "claude")
+
+    let bad = try {
+        let _ = kyoto_sync_subs.logic.parse_cli(["--bogus"])?
+        false
+    } catch {
+        kyoto_sync_subs.logic.ArgError { show_usage, .. } => show_usage,
+    }
+    assert bad
+}
+
+test "sha256_hex matches standard vector and keychain naming" {
+    assert kyoto_sync_subs.logic.sha256_hex("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    let svc = kyoto_sync_subs.logic.claude_keychain_service("/Users/deymos", ".config/claude-code")
+    assert svc.starts_with("Claude Code-credentials-")
+    assert svc.len() == 32
+}
+
+test "upsert_service_env replaces existing key and preserves others" {
+    let initial = "FOO=bar\nMISTRAL_API_KEY=old\nBAZ=qux\n"
+    let updated = kyoto_sync_subs.logic.upsert_service_env(initial, "MISTRAL_API_KEY", "new-secret")
+    assert updated == "FOO=bar\nBAZ=qux\nMISTRAL_API_KEY=new-secret\n"
+
+    let fresh = kyoto_sync_subs.logic.upsert_service_env("", "MISTRAL_API_KEY", "first")
+    assert fresh == "MISTRAL_API_KEY=first\n"
+}
+
+test "settings json rewrite and merge preserve existing keys and rewrite home paths" {
+    let local_settings = """
+        {"theme":"dark","providerInstances":{"antigravity":{"bin":"/Users/deymos/.t3/bin/agy","nested":["/Users/deymos/a","/other/b"]},"codex":{"path":"/Users/deymos/.config/codex"}}}
+        """
+    let rewritten = kyoto_sync_subs.logic.extract_rewritten_provider_instances(
+        local_settings,
+        "/Users/deymos",
+        "/home/deymos",
+    )?
+
+    let remote_existing = """
+        {"theme":"light","providerInstances":{"keepMe":{"enabled":true},"codex":{"path":"/old"}}}
+        """
+    let merged = kyoto_sync_subs.logic.merge_settings_json(.Some(remote_existing), rewritten)?
+    let parsed = std.json.Value.parse(merged)?
+    assert parsed.get("theme")?.as_str() is .Some(t) && t == "light"
+    let pi = parsed.get("providerInstances")?
+    assert pi.get("keepMe")?.get("enabled")?.as_bool() is .Some(e) && e
+    assert pi.get("codex")?.get("path")?.as_str() is .Some(p) && p == "/home/deymos/.config/codex"
+    assert pi.get("antigravity")?.get("bin")?.as_str() is .Some(b) && b == "/home/deymos/.t3/bin/agy"
+
+    let created = kyoto_sync_subs.logic.merge_settings_json(.None, rewritten)?
+    let parsed_created = std.json.Value.parse(created)?
+    assert parsed_created.get("providerInstances")?.get("codex")?.get("path")?.as_str() is .Some(p2) && p2 == "/home/deymos/.config/codex"
+}
+
+test "build_opencode_upsert_sql escapes quotes and handles nulls" {
+    let rows = """
+        [{"id":"1","integration_id":"gh","label":"O'Brien","value":"tok","connector_id":null,"method_id":"oauth","active":1,"time_created":100,"time_updated":200}]
+        """
+    let built = kyoto_sync_subs.logic.build_opencode_upsert_sql(rows)?
+    assert built.row_count == 1
+    assert built.sql.contains("'O''Brien'")
+    assert built.sql.contains("NULL")
+    assert built.sql.contains("BEGIN TRANSACTION;")
+    assert built.sql.contains("COMMIT;")
+}

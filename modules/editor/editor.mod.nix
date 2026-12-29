@@ -26,8 +26,10 @@
         mapAttrs'
         ;
       inherit (lib.lists) optional singleton;
-      inherit (lib.meta) getExe;
+      inherit (lib.meta) getExe getExe';
       inherit (lib.trivial) const;
+
+      editorShims = self.packages.${pkgs.stdenv.hostPlatform.system}.editor-shims;
 
       helix =
         if pkgs.stdenv.hostPlatform.isDarwin then
@@ -92,47 +94,11 @@
           inherit value;
         }) bindings;
 
-      localBin = pkgs.writeShellApplication {
-        name = "node-local-bin";
-        text = /* bash */ ''
-          name=$1
-          shift
+      localBin = getExe' editorShims "node-local-bin";
 
-          directory=$PWD
-          while [ "$directory" != / ]; do
-            if [ -x "$directory/node_modules/.bin/$name" ]; then
-              exec "$directory/node_modules/.bin/$name" "$@"
-            fi
-            directory=$(dirname "$directory")
-          done
+      typescriptServer = getExe' editorShims "typescript-server";
 
-          exit 127
-        '';
-      };
-
-      typescriptServer = pkgs.writeShellApplication {
-        name = "typescript-server";
-        runtimeInputs = [ localBin ];
-        text = /* bash */ ''
-          if node-local-bin tsc --version 2>/dev/null | grep --quiet '^Version [7-9]'; then
-            exec node-local-bin tsc --lsp --stdio
-          fi
-
-          exec ${getExe pkgs.typescript-language-server} --stdio
-        '';
-      };
-
-      oxfmt = pkgs.writeShellApplication {
-        name = "oxfmt-or-cat";
-        runtimeInputs = [ localBin ];
-        text = /* bash */ ''
-          input=$(cat)
-
-          if ! printf '%s' "$input" | node-local-bin oxfmt "$@"; then
-            printf '%s' "$input"
-          fi
-        '';
-      };
+      oxfmt = getExe' editorShims "oxfmt-or-cat";
     in
     {
       environment.sessionVariables.EDITOR = "hx";
@@ -388,10 +354,10 @@
 
       xdg.config.files."helix/languages.toml".generator = pkgs.writers.writeTOML "helix-languages.toml";
       xdg.config.files."helix/languages.toml".value = {
-        language-server.typescript.command = getExe typescriptServer;
+        language-server.typescript.command = typescriptServer;
 
         language-server.oxlint = {
-          command = getExe localBin;
+          command = localBin;
           args = [
             "oxlint"
             "--lsp"
@@ -423,7 +389,7 @@
                 inherit name;
 
                 auto-format = true;
-                formatter.command = getExe oxfmt;
+                formatter.command = oxfmt;
                 formatter.args = [ "--stdin-filepath=file.${extension}" ];
 
                 language-servers =

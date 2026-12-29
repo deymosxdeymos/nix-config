@@ -1,0 +1,659 @@
+namespace kyoto_sync_subs
+
+@derive(std.Json)
+pub struct FileWrite {
+    pub rel_path: str,
+    pub content: str,
+}
+
+@derive(std.Json)
+pub struct RemotePayload {
+    pub files: Vec<FileWrite>,
+    pub opencode_rows_json: Option<str>,
+    pub mistral_api_key: Option<str>,
+    pub provider_instances_json: Option<str>,
+}
+
+priv fn write_stdout(s: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(s)?
+}
+
+priv fn ssh_bin() -> str needs { std.sys.Env } {
+    std.sys.Env.var("KYOTO_SYNC_SSH") ?? "ssh"
+}
+
+priv fn sqlite_bin() -> str needs { std.sys.Env } {
+    std.sys.Env.var("KYOTO_SYNC_SQLITE3") ?? "sqlite3"
+}
+
+priv fn ssh_command(host: str, remote_cmd: str) -> std.sys.Command needs { std.sys.Env } {
+    let cmd = std.sys.command(ssh_bin())
+    std.sys.arg(mut cmd, "-o")
+    std.sys.arg(mut cmd, "HostKeyAlias=kyoto")
+    std.sys.arg(mut cmd, "-o")
+    std.sys.arg(mut cmd, "BatchMode=yes")
+    std.sys.arg(mut cmd, "-o")
+    std.sys.arg(mut cmd, "ConnectTimeout=5")
+    std.sys.arg(mut cmd, host)
+    std.sys.arg(mut cmd, remote_cmd)
+    cmd
+}
+
+priv fn run_with_stdin(cmd: std.sys.Command, input: [u8], inherit_stdio: bool) -> std.sys.Exit needs { std.sys.Process } fails { std.sys.IoError } {
+    let opts = std.sys.SpawnOptions {
+        stdin: .Pipe,
+        stdout: if inherit_stdio { .Inherit } else { .Capture },
+        stderr: .Inherit,
+        own_group: false,
+        reset_sigpipe: true,
+        detached: false,
+    }
+    let child = std.sys.spawn_io(cmd, opts)?
+    let write_ok = try {
+        child.write_all(input)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+    if !write_ok {
+        std.sys.IoChild.abort(move child)
+        fail std.sys.io(.BrokenPipe, "stdin")
+    }
+    child.close_stdin()
+    if !inherit_stdio {
+        let discard = std.bytes.Bytes.new()
+        loop {
+            let n = try {
+                child.read_stdout_some(mut discard)?
+            } catch {
+                std.sys.IoError { .. } => {
+                    std.sys.IoChild.abort(move child)
+                    fail std.sys.io(.BrokenPipe, "stdout")
+                },
+            }
+            if n == 0 {
+                break
+            }
+        }
+    }
+    std.sys.IoChild.wait(move child)?
+}
+
+priv fn read_keychain(service: str, account: str) -> Option<str> needs { std.sys.Process } {
+    let cmd = std.sys.command("/usr/bin/security")
+    std.sys.arg(mut cmd, "find-generic-password")
+    std.sys.arg(mut cmd, "-s")
+    std.sys.arg(mut cmd, service)
+    std.sys.arg(mut cmd, "-a")
+    std.sys.arg(mut cmd, account)
+    std.sys.arg(mut cmd, "-w")
+    cmd.stdout = .Capture
+    cmd.stderr = .Null
+    try {
+        let out = std.sys.Process.run_status(cmd)?
+        if out.status is .Code { code: 0 } {
+            .Some(out.stdout)
+        } else {
+            .None
+        }
+    } catch {
+        std.sys.IoError { .. } => .None,
+    }
+}
+
+priv fn run_sqlite_capture(db_path: str, readonly: bool, json_mode: bool, query: str) -> Option<str> needs { std.sys.Env, std.sys.Process } {
+    let cmd = std.sys.command(sqlite_bin())
+    if readonly {
+        std.sys.arg(mut cmd, "-readonly")
+    }
+    if json_mode {
+        std.sys.arg(mut cmd, "-json")
+    }
+    std.sys.arg(mut cmd, db_path)
+    std.sys.arg(mut cmd, query)
+    cmd.stdout = .Capture
+    cmd.stderr = .Inherit
+    try {
+        let out = std.sys.Process.run_status(cmd)?
+        if out.status is .Code { code: 0 } {
+            .Some(out.stdout)
+        } else {
+            .None
+        }
+    } catch {
+        std.sys.IoError { .. } => .None,
+    }
+}
+
+priv fn is_regular_file(path: str) -> bool needs { std.sys.Fs } {
+    try {
+        let st = std.sys.Fs.stat(path)?
+        st.kind is .File
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+}
+
+priv fn apply_remote() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    let home = std.sys.Env.var("HOME") ?? {
+        std.sys.Stdio.eprintln("kyoto-sync-subs: HOME is not set")
+        return 1
+    }
+    let raw = try {
+        std.sys.Stdio.read_all_bytes(std.u64.MAX)?
+    } catch {
+        std.sys.IoError { path, kind } => {
+            std.sys.Stdio.eprintln("kyoto-sync-subs: failed reading payload ($path: $kind)")
+            return 1
+        },
+    }
+    let payload = try {
+        std.json.decode_bytes<RemotePayload>(raw)?
+    } catch {
+        std.json.Bad { expected, .. } => {
+            std.sys.Stdio.eprintln("kyoto-sync-subs: invalid remote payload (expected $expected)")
+            return 1
+        },
+    }
+
+    for fw in payload.files {
+        let dest = std.path.join(home, fw.rel_path)
+        let write_res = try {
+            match try std.path.parent(dest) {
+                .Ok(parent) => std.sys.Fs.make_dir_all(parent)?,
+                .Err(_) => std.sys.Fs.make_dir_all(home)?,
+            }
+            std.sys.Fs.write(dest, std.bytes.of_str(fw.content))?
+            true
+        } catch {
+            std.sys.IoError { path, kind } => {
+                std.sys.Stdio.eprintln("kyoto-sync-subs: failed writing $path ($kind)")
+                false
+            },
+        }
+        if !write_res {
+            return 1
+        }
+    }
+
+    if payload.opencode_rows_json is .Some(rows_json) {
+        let db_path = std.path.join(home, ".local/share/opencode/opencode.db")
+        if !is_regular_file(db_path) {
+            std.sys.Stdio.eprintln("opencode: skip remote db missing")
+        } else {
+            let has_table = run_sqlite_capture(
+                db_path,
+                true,
+                false,
+                "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='credential';",
+            ) ?? "0"
+            if has_table.trim() == "0" {
+                std.sys.Stdio.eprintln("opencode: skip remote credential table missing")
+            } else {
+                let upsert = try {
+                    kyoto_sync_subs.logic.build_opencode_upsert_sql(rows_json)?
+                } catch {
+                    std.json.Bad { expected, .. } => {
+                        std.sys.Stdio.eprintln("opencode: invalid rows json (expected $expected)")
+                        return 1
+                    },
+                }
+                if upsert.row_count > 0 {
+                    let cmd = std.sys.command(sqlite_bin())
+                    std.sys.arg(mut cmd, db_path)
+                    let ok = try {
+                        let exit = run_with_stdin(cmd, upsert.sql, false)?
+                        exit is .Code { code: 0 }
+                    } catch {
+                        std.sys.IoError { .. } => false,
+                    }
+                    if !ok {
+                        std.sys.Stdio.eprintln("opencode: sqlite3 upsert failed")
+                        return 1
+                    }
+                }
+                let _ = try {
+                    write_stdout("opencode: upserted ${upsert.row_count} rows\n")?
+                    true
+                } catch {
+                    std.sys.IoError { .. } => false,
+                }
+            }
+        }
+    }
+
+    if payload.mistral_api_key is .Some(key) {
+        let env_path = std.path.join(home, ".t3/service.env")
+        let existing = if is_regular_file(env_path) {
+            try {
+                std.sys.Fs.read_text(env_path)?
+            } catch {
+                std.sys.IoError { path, kind } => {
+                    std.sys.Stdio.eprintln("mistral: failed reading $path ($kind)")
+                    return 1
+                },
+                std.Malformed { .. } => {
+                    std.sys.Stdio.eprintln("mistral: invalid UTF-8 in $env_path")
+                    return 1
+                },
+            }
+        } else {
+            ""
+        }
+        let updated = kyoto_sync_subs.logic.upsert_service_env(existing, "MISTRAL_API_KEY", key)
+        let ok = try {
+            std.sys.Fs.make_dir_all(std.path.join(home, ".t3"))?
+            std.sys.Fs.write(env_path, std.bytes.of_str(updated))?
+            true
+        } catch {
+            std.sys.IoError { path, kind } => {
+                std.sys.Stdio.eprintln("mistral: failed writing $path ($kind)")
+                false
+            },
+        }
+        if !ok {
+            return 1
+        }
+    }
+
+    if payload.provider_instances_json is .Some(instances_json) {
+        let settings_path = std.path.join(home, ".t3/userdata/settings.json")
+        let existing: Option<str> = if is_regular_file(settings_path) {
+            try {
+                .Some(std.sys.Fs.read_text(settings_path)?)
+            } catch {
+                std.sys.IoError { .. } | std.Malformed { .. } => .None,
+            }
+        } else {
+            .None
+        }
+        let merged = try {
+            kyoto_sync_subs.logic.merge_settings_json(existing, instances_json)?
+        } catch {
+            std.json.Bad { expected, .. } => {
+                std.sys.Stdio.eprintln("settings: invalid json (expected $expected)")
+                return 1
+            },
+        }
+        let ok = try {
+            std.sys.Fs.make_dir_all(std.path.join(home, ".t3/userdata"))?
+            std.sys.Fs.write(settings_path, std.bytes.of_str(merged))?
+            true
+        } catch {
+            std.sys.IoError { path, kind } => {
+                std.sys.Stdio.eprintln("settings: failed writing $path ($kind)")
+                false
+            },
+        }
+        if !ok {
+            return 1
+        }
+    }
+
+    0
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    std.sys.Process.ignore_sigpipe()
+    let opts = try {
+        kyoto_sync_subs.logic.parse_cli(std.os.args())?
+    } catch {
+        kyoto_sync_subs.logic.ArgError { message, show_usage } => {
+            std.sys.Stdio.eprintln(message)
+            if show_usage {
+                std.sys.Stdio.eprintln(kyoto_sync_subs.logic.usage_text())
+            }
+            return 2
+        },
+    }
+
+    if opts.help {
+        return try {
+            write_stdout(kyoto_sync_subs.logic.usage_text())?
+            0
+        } catch {
+            std.sys.IoError { .. } => 1,
+        }
+    }
+
+    if opts.apply_remote {
+        return apply_remote()
+    }
+
+    let host = "kyoto"
+    let home = std.sys.Env.var("HOME") ?? {
+        std.sys.Stdio.eprintln("kyoto-sync-subs: HOME is not set")
+        return 1
+    }
+    let user = std.sys.Env.var("USER") ?? ""
+
+    let preflight_cmd = ssh_command(host, "sh -c 'printf %s \"$$HOME\"'")
+    preflight_cmd.stdout = .Capture
+    preflight_cmd.stderr = .Inherit
+    let remote_home = try {
+        let out = std.sys.Process.run_status(preflight_cmd)?
+        if !(out.status is .Code { code: 0 }) {
+            std.sys.Stdio.eprintln("kyoto-sync-subs: ssh preflight failed")
+            return 1
+        }
+        out.stdout
+    } catch {
+        std.sys.IoError { path, kind } => {
+            std.sys.Stdio.eprintln("kyoto-sync-subs: ssh preflight error ($path: $kind)")
+            return 1
+        },
+    }
+
+    let dry_str = if opts.dry_run { "true" } else { "false" }
+    let _ = try {
+        write_stdout("preflight: $host home=$remote_home dry_run=$dry_str\n")?
+        true
+    } catch {
+        std.sys.IoError { .. } => return 1,
+    }
+
+    let files: Vec<FileWrite> = []
+    let opencode_rows_json: Option<str> = .None
+    let mistral_api_key: Option<str> = .None
+    let provider_instances_json: Option<str> = .None
+    let synced_any = false
+
+    if kyoto_sync_subs.logic.want_provider(opts.only, "claude") {
+        let rel_dirs: Vec<str> = [".config/claude-code", ".config/claude-code-personal"]
+        for rel_dir in rel_dirs {
+            let service = kyoto_sync_subs.logic.claude_keychain_service(home, rel_dir)
+            if read_keychain(service, user) is .Some(secret) {
+                let _ = try {
+                    write_stdout("claude: $rel_dir -> $host:~/$rel_dir/.credentials.json (keychain $service)\n")?
+                    true
+                } catch {
+                    std.sys.IoError { .. } => return 1,
+                }
+                if !opts.dry_run {
+                    files.push(FileWrite {
+                        rel_path: "$rel_dir/.credentials.json",
+                        content: move secret,
+                    })
+                    synced_any = true
+                }
+            } else {
+                let _ = try {
+                    write_stdout("claude: skip $rel_dir (missing keychain $service)\n")?
+                    true
+                } catch {
+                    std.sys.IoError { .. } => return 1,
+                }
+            }
+        }
+        let _ = try {
+            write_stdout("warning: Claude OAuth refresh tokens rotate; concurrent refreshes on air and kyoto can invalidate one host\n")?
+            true
+        } catch {
+            std.sys.IoError { .. } => return 1,
+        }
+    }
+
+    if kyoto_sync_subs.logic.want_provider(opts.only, "codex") {
+        let src = std.path.join(home, ".config/codex/auth.json")
+        if is_regular_file(src) {
+            let _ = try {
+                write_stdout("codex: $src -> $host:~/.config/codex/auth.json\n")?
+                true
+            } catch {
+                std.sys.IoError { .. } => return 1,
+            }
+            if !opts.dry_run {
+                let content = try {
+                    std.sys.Fs.read_text(src)?
+                } catch {
+                    std.sys.IoError { .. } | std.Malformed { .. } => {
+                        std.sys.Stdio.eprintln("codex: failed reading $src")
+                        return 1
+                    },
+                }
+                files.push(FileWrite {
+                    rel_path: ".config/codex/auth.json",
+                    content: move content,
+                })
+                synced_any = true
+            }
+        } else {
+            let _ = try {
+                write_stdout("codex: skip $src (missing)\n")?
+                true
+            } catch {
+                std.sys.IoError { .. } => return 1,
+            }
+        }
+        let _ = try {
+            write_stdout("warning: Codex OAuth refresh tokens rotate; concurrent refreshes on air and kyoto can invalidate one host\n")?
+            true
+        } catch {
+            std.sys.IoError { .. } => return 1,
+        }
+    }
+
+    if kyoto_sync_subs.logic.want_provider(opts.only, "antigravity") {
+        let instances: Vec<str> = ["antigravity", "antigravity_antigravity_personal", "antigravity_2"]
+        let filenames: Vec<str> = ["antigravity-oauth-token", "settings.json"]
+        for instance_id in instances {
+            let rel_dir = kyoto_sync_subs.logic.antigravity_rel_dir(instance_id)
+            for filename in filenames {
+                let src = "$home/$rel_dir/$filename"
+                if is_regular_file(src) {
+                    let _ = try {
+                        write_stdout("antigravity: $instance_id ($filename) -> $host:~/$rel_dir/$filename\n")?
+                        true
+                    } catch {
+                        std.sys.IoError { .. } => return 1,
+                    }
+                    if !opts.dry_run {
+                        let content = try {
+                            std.sys.Fs.read_text(src)?
+                        } catch {
+                            std.sys.IoError { .. } | std.Malformed { .. } => {
+                                std.sys.Stdio.eprintln("antigravity: failed reading $src")
+                                return 1
+                            },
+                        }
+                        files.push(FileWrite {
+                            rel_path: "$rel_dir/$filename",
+                            content: move content,
+                        })
+                        synced_any = true
+                    }
+                } else {
+                    let _ = try {
+                        write_stdout("antigravity: skip $instance_id ($filename missing)\n")?
+                        true
+                    } catch {
+                        std.sys.IoError { .. } => return 1,
+                    }
+                }
+            }
+        }
+    }
+
+    if kyoto_sync_subs.logic.want_provider(opts.only, "opencode") {
+        let src_db = std.path.join(home, ".local/share/opencode/opencode.db")
+        if is_regular_file(src_db) {
+            let has_table = run_sqlite_capture(
+                src_db,
+                true,
+                false,
+                "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='credential';",
+            ) ?? "0"
+            if opts.dry_run {
+                let count = if has_table.trim() == "0" {
+                    "0"
+                } else {
+                    (run_sqlite_capture(src_db, true, false, "SELECT count(*) FROM credential;") ?? "0").trim()
+                }
+                let _ = try {
+                    write_stdout("opencode: $src_db ($count credential rows) -> $host:~/.local/share/opencode/opencode.db\n")?
+                    true
+                } catch {
+                    std.sys.IoError { .. } => return 1,
+                }
+            } else {
+                let _ = try {
+                    write_stdout("opencode: upserting credential rows -> $host:~/.local/share/opencode/opencode.db\n")?
+                    true
+                } catch {
+                    std.sys.IoError { .. } => return 1,
+                }
+                let rows = if has_table.trim() == "0" {
+                    "[]"
+                } else {
+                    let raw_rows = run_sqlite_capture(
+                        src_db,
+                        true,
+                        true,
+                        "SELECT id, integration_id, label, value, connector_id, method_id, active, time_created, time_updated FROM credential;",
+                    ) ?? "[]"
+                    if raw_rows.trim().is_empty() { "[]" } else { raw_rows }
+                }
+                opencode_rows_json = .Some(move rows)
+                synced_any = true
+            }
+        } else {
+            let _ = try {
+                write_stdout("opencode: skip $src_db (missing)\n")?
+                true
+            } catch {
+                std.sys.IoError { .. } => return 1,
+            }
+        }
+    }
+
+    if kyoto_sync_subs.logic.want_provider(opts.only, "mistral") {
+        if read_keychain("ai.mistral.vibe", "MISTRAL_API_KEY") is .Some(raw_key) {
+            let _ = try {
+                write_stdout("mistral: keychain ai.mistral.vibe/MISTRAL_API_KEY -> $host:~/.t3/service.env\n")?
+                true
+            } catch {
+                std.sys.IoError { .. } => return 1,
+            }
+            if !opts.dry_run {
+                mistral_api_key = .Some(kyoto_sync_subs.logic.trim_trailing_newlines(raw_key))
+                synced_any = true
+            }
+        } else {
+            let _ = try {
+                write_stdout("mistral: skip (missing keychain ai.mistral.vibe/MISTRAL_API_KEY)\n")?
+                true
+            } catch {
+                std.sys.IoError { .. } => return 1,
+            }
+        }
+    }
+
+    if kyoto_sync_subs.logic.want_provider(opts.only, "settings") {
+        let src_settings = std.path.join(home, ".t3/userdata/settings.json")
+        if is_regular_file(src_settings) {
+            let _ = try {
+                write_stdout("settings: $src_settings (.providerInstances rewritten $home/ -> $remote_home/) -> $host:~/.t3/userdata/settings.json\n")?
+                true
+            } catch {
+                std.sys.IoError { .. } => return 1,
+            }
+            if !opts.dry_run {
+                let raw_settings = try {
+                    std.sys.Fs.read_text(src_settings)?
+                } catch {
+                    std.sys.IoError { .. } | std.Malformed { .. } => {
+                        std.sys.Stdio.eprintln("settings: failed reading $src_settings")
+                        return 1
+                    },
+                }
+                let rewritten = try {
+                    kyoto_sync_subs.logic.extract_rewritten_provider_instances(raw_settings, home, remote_home)?
+                } catch {
+                    std.json.Bad { expected, .. } => {
+                        std.sys.Stdio.eprintln("settings: failed parsing $src_settings (expected $expected)")
+                        return 1
+                    },
+                }
+                provider_instances_json = .Some(move rewritten)
+                synced_any = true
+            }
+        } else {
+            let _ = try {
+                write_stdout("settings: skip $src_settings (missing)\n")?
+                true
+            } catch {
+                std.sys.IoError { .. } => return 1,
+            }
+        }
+    }
+
+    if opts.dry_run {
+        let _ = try {
+            write_stdout("dry-run complete; no changes written to $host\n")?
+            true
+        } catch {
+            std.sys.IoError { .. } => return 1,
+        }
+        return 0
+    }
+
+    if synced_any {
+        let payload = RemotePayload {
+            files: move files,
+            opencode_rows_json: move opencode_rows_json,
+            mistral_api_key: move mistral_api_key,
+            provider_instances_json: move provider_instances_json,
+        }
+        let encoded = std.json.encode(payload)
+        let apply_cmd = ssh_command(host, "kyoto-sync-subs --apply-remote")
+        let apply_ok = try {
+            let exit = run_with_stdin(apply_cmd, encoded, true)?
+            exit is .Code { code: 0 }
+        } catch {
+            std.sys.IoError { .. } => false,
+        }
+        if !apply_ok {
+            std.sys.Stdio.eprintln("kyoto-sync-subs: remote apply failed")
+            return 1
+        }
+
+        let check_cmd = ssh_command(host, "sh -c 'systemctl --user is-active --quiet t3code'")
+        check_cmd.stdout = .Null
+        check_cmd.stderr = .Null
+        let active = try {
+            let out = std.sys.Process.run_status(check_cmd)?
+            out.status is .Code { code: 0 }
+        } catch {
+            std.sys.IoError { .. } => false,
+        }
+        if active {
+            let _ = try {
+                write_stdout("restarting t3code on $host\n")?
+                true
+            } catch {
+                std.sys.IoError { .. } => return 1,
+            }
+            let restart_cmd = ssh_command(host, "sh -c 'systemctl --user restart t3code && systemctl --user is-active t3code'")
+            restart_cmd.stdout = .Inherit
+            restart_cmd.stderr = .Inherit
+            let restarted = try {
+                let out = std.sys.Process.run_status(restart_cmd)?
+                out.status is .Code { code: 0 }
+            } catch {
+                std.sys.IoError { .. } => false,
+            }
+            if !restarted {
+                return 1
+            }
+        } else {
+            let _ = try {
+                write_stdout("t3code is not active on $host; skipping restart\n")?
+                true
+            } catch {
+                std.sys.IoError { .. } => return 1,
+            }
+        }
+    }
+
+    0
+}

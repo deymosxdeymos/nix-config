@@ -1,0 +1,5 @@
+Package {
+    name: "editor_shims"
+    entry: "editor_shims.oxfmt_or_cat.main"
+    toolchain: "0.0.26"
+}

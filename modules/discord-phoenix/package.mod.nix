@@ -23,21 +23,21 @@
           stdenvNoCC,
           fetchurl,
           brotli,
-          nodejs_24,
+          nodejs,
           writeText,
         }:
         stdenvNoCC.mkDerivation (finalAttrs: {
           pname = "discord-phoenix";
-          version = "2.0.101991";
+          version = "2.0.102043";
 
           src = fetchurl {
             url = "https://development.dl2.discordapp.net/distro/phoenix/development/osx/arm64/${finalAttrs.version}/full.distro";
-            sha256 = "4abe369982a2b29f14d7c49e0ea9c6ec8d41247dd356fe65e67c2886b2733b7f";
+            sha256 = "7972bbe2487aa0dd95628c0283d8d2d259f3191e99681fb352540e6ddd48e198";
           };
 
           nativeBuildInputs = [
             brotli
-            nodejs_24
+            nodejs
           ];
 
           unpackPhase = /* bash */ ''
@@ -54,11 +54,15 @@
             runHook preBuild
             node --input-type=module <<'JS'
             import { readFile, writeFile } from "node:fs/promises";
+            import { patchBuildExpiry } from "${inputs.discord-phoenix-patcher}/src/desktop/expiry.ts";
+            import { patchExperimentSettings } from "${inputs.discord-phoenix-patcher}/src/desktop/experiments/settings.ts";
             import { patchPhoenixHost } from "${inputs.discord-phoenix-patcher}/src/native/host.ts";
 
             const path = "files/Discord Development.app/Contents/MacOS/Discord Development";
             const bytes = await readFile(path);
             patchPhoenixHost(bytes, "arm64-v8a");
+            patchBuildExpiry(bytes);
+            patchExperimentSettings(bytes);
             await writeFile(path, bytes);
             JS
             rm -- "files/Discord Development.app/Contents/embedded.provisionprofile" "files/Discord Development.app/Contents/CodeResources"

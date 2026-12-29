@@ -144,7 +144,7 @@ type = "fixed"
 unpack = "file"
 
 [inputs.discord-phoenix-patcher]
-url = "github:Serenityboy/DiscordPhoenixPatcher/834cb68f0fd95a581ef660f4f493f68240009ba9"
+url = "github:Vendicated/DiscordPhoenixPatcher"
 type = "fetch"
 
 [inputs.rex]
@@ -164,3 +164,32 @@ url = "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575"
 url = "https://anoma.ly/release/hex/desktop/beta/macos-arm64"
 type = "fixed"
 unpack = "file"
+
+[inputs.switchblade]
+url = "https://anoma.ly/release/switchblade/desktop/stable/macos-arm64"
+type = "fixed"
+unpack = "file"
+
+[inputs.blood-darwin]
+url = "https://github.com/anomalyco/blood/releases/download/{tag}/blood-{version}-macos-arm64.tar.gz"
+type = "fixed"
+unpack = "file"
+tag = "v{version}"
+
+[inputs.blood-linux]
+url = "https://github.com/anomalyco/blood/releases/download/{tag}/blood-{version}-linux-x86_64.tar.gz"
+type = "fixed"
+unpack = "file"
+tag = "v{version}"
+
+[inputs.torrential-darwin]
+url = "https://github.com/nexxeln/torrential/releases/download/{tag}/torrential-aarch64-apple-darwin.tar.gz"
+type = "fixed"
+unpack = "file"
+tag = "v{version}"
+
+[inputs.torrential-linux]
+url = "https://github.com/nexxeln/torrential/releases/download/{tag}/torrential-x86_64-unknown-linux-musl.tar.gz"
+type = "fixed"
+unpack = "file"
+tag = "v{version}"

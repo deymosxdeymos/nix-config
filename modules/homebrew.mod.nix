@@ -16,7 +16,7 @@
 
       homebrew.onActivation.autoUpdate = false;
       homebrew.onActivation.upgrade = true;
-      homebrew.onActivation.cleanup = "none";
+      homebrew.onActivation.cleanup = "uninstall";
 
       homebrew.casks = [
         "altserver"

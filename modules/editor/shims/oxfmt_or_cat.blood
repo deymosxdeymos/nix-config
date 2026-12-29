@@ -1,0 +1,84 @@
+namespace editor_shims.oxfmt_or_cat
+
+pub fn run_formatter(bin_path: str, args: Vec<str>, input: [u8]) -> Option<std.bytes.Bytes> needs { std.sys.Process } {
+    let cmd = std.sys.command(bin_path)
+    for arg in args {
+        std.sys.arg(mut cmd, arg)
+    }
+    let opts = std.sys.SpawnOptions {
+        stdin: .Pipe,
+        stdout: .Capture,
+        stderr: .Inherit,
+        own_group: false,
+        reset_sigpipe: true,
+        detached: false,
+    }
+    let child = try {
+        std.sys.spawn_io(cmd, opts)?
+    } catch {
+        std.sys.IoError { .. } => return .None,
+    }
+    let write_ok = try {
+        child.write_all(input)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+    if !write_ok {
+        std.sys.IoChild.abort(move child)
+        return .None
+    }
+    child.close_stdin()
+    let out = std.bytes.Bytes.new()
+    loop {
+        let n = try {
+            child.read_stdout_some(mut out)?
+        } catch {
+            std.sys.IoError { .. } => {
+                std.sys.IoChild.abort(move child)
+                return .None
+            },
+        }
+        if n == 0 {
+            break
+        }
+    }
+    let exit = try {
+        std.sys.IoChild.wait(move child)?
+    } catch {
+        std.sys.IoError { .. } => return .None,
+    }
+    if exit is .Code { code: 0 } {
+        .Some(move out)
+    } else {
+        .None
+    }
+}
+
+pub fn format_or_passthrough(cwd: str, args: Vec<str>, input: [u8]) -> std.bytes.Bytes needs { std.sys.Fs, std.sys.Process } {
+    if editor_shims.common.find_local_bin(cwd, "oxfmt") is .Some(bin_path) {
+        if run_formatter(bin_path, args, input) is .Some(formatted) {
+            return formatted
+        }
+    }
+    let fallback = std.bytes.Bytes.with_capacity(input.len)
+    fallback.push_bytes(input)
+    fallback
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    std.sys.Process.ignore_sigpipe()
+    let input = try {
+        std.sys.Stdio.read_all_bytes(std.u64.MAX)?
+    } catch {
+        std.sys.IoError { .. } => return 1,
+    }
+    let cwd = editor_shims.common.current_dir()
+    let output = format_or_passthrough(cwd, std.os.args(), input)
+    try {
+        std.sys.Stdio.write_out(output)?
+        0
+    } catch {
+        std.sys.IoError { .. } => 1,
+    }
+}

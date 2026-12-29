@@ -29,6 +29,7 @@
     {
       packages = [
         (pkgs._7zz.override { enableUnfree = true; })
+        pkgs.actionlint
         pkgs.awscli2
         pkgs.bun
         pkgs.curl
@@ -47,6 +48,7 @@
         pkgs.nodejs
         pkgs.openssl
         (if pkgs.stdenv.hostPlatform.isDarwin then pkgs.python312 else pkgs.python3)
+        pkgs.shellcheck
         pkgs.uutils-coreutils-noprefix
         pkgs.uv
       ] ++ optionals pkgs.stdenv.hostPlatform.isDarwin (singleton pkgs.xcodegen);

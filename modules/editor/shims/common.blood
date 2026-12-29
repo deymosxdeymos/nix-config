@@ -1,0 +1,71 @@
+namespace editor_shims.common
+
+pub fn is_executable_file(path: str) -> bool needs { std.sys.Fs } {
+    let st = try {
+        std.sys.Fs.stat(path)?
+    } catch {
+        std.sys.IoError { .. } => return false,
+    }
+    if st.kind is .Dir {
+        return false
+    }
+    (st.mode & 73u16) != 0u16
+}
+
+pub fn find_local_bin(start_dir: str, name: str) -> Option<str> needs { std.sys.Fs } {
+    loop (dir: str = start_dir.clone()) {
+        if dir == "/" || dir.is_empty() {
+            break .None
+        }
+        let nm = std.path.join(dir, "node_modules")
+        let bin_dir = std.path.join(nm, ".bin")
+        let candidate = std.path.join(bin_dir, name)
+        if is_executable_file(candidate) {
+            break .Some(move candidate)
+        }
+        let next = try {
+            std.path.parent(dir)?
+        } catch {
+            NotFound => break .None,
+        }
+        if next == dir {
+            break .None
+        }
+        continue(move next)
+    }
+}
+
+pub fn current_dir() -> str needs { std.sys.Env, std.sys.Fs } {
+    try {
+        std.sys.Fs.resolve(".")?
+    } catch {
+        std.sys.IoError { .. } => std.sys.Env.var("PWD") ?? "/",
+    }
+}
+
+pub fn run_inherited(argv: Vec<str>) -> u8 needs { std.sys.Process } {
+    let raw: Vec<std.bytes.Bytes> = []
+    for item in argv {
+        let b = std.bytes.Bytes.new()
+        b.push_str(item)
+        raw.push(move b)
+    }
+    let cmd = std.sys.RawCommand.new(move raw)
+    let opts = std.sys.SpawnOptions {
+        stdin: .Inherit,
+        stdout: .Inherit,
+        stderr: .Inherit,
+        own_group: false,
+        reset_sigpipe: true,
+        detached: false,
+    }
+    try {
+        match std.sys.run_raw_inherit(cmd, opts)? {
+            .Code { code } => code,
+            .Signal { number } => 128u8 + number,
+            .Unknown => 1,
+        }
+    } catch {
+        std.sys.IoError { .. } => 127,
+    }
+}

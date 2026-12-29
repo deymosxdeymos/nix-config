@@ -1,0 +1,56 @@
+namespace jj_tools
+
+test "jj_open parse_args handles defaults and --at" {
+    let a = jj_tools.jj_open.parse_args(["https://github.com/anomalyco/blood"], "/Users/deymos")?
+    assert a.at == "/Users/deymos/Developer"
+    assert a.url == "https://github.com/anomalyco/blood"
+    assert !a.help
+
+    let b = jj_tools.jj_open.parse_args(["--at", "~/src", "https://github.com/a/b"], "/Users/deymos")?
+    assert b.at == "/Users/deymos/src"
+    assert b.url == "https://github.com/a/b"
+
+    let c = jj_tools.jj_open.parse_args(["--at=/tmp/repos", "https://github.com/a/b"], "/Users/deymos")?
+    assert c.at == "/tmp/repos"
+}
+
+test "jj_open parse_repo_url handles root, blob, line fragment, and invalid urls" {
+    let root = jj_tools.jj_open.parse_repo_url("https://github.com/anomalyco/blood")?
+    assert root.owner == "anomalyco"
+    assert root.repository == "blood"
+    assert root.revision == "@"
+    assert root.file == "."
+    assert root.line is .None
+    assert root.repository_url == "https://github.com/anomalyco/blood"
+
+    let blob = jj_tools.jj_open.parse_repo_url("https://github.com/anomalyco/blood/blob/main/std/sys/fs.blood#L42-L50")?
+    assert blob.owner == "anomalyco"
+    assert blob.repository == "blood"
+    assert blob.revision == "\"main\""
+    assert blob.file == "std/sys/fs.blood"
+    assert blob.line is .Some(l) && l == "42"
+
+    let tree_root = jj_tools.jj_open.parse_repo_url("https://github.com/anomalyco/blood/tree/v0.0.26")?
+    assert tree_root.revision == "\"v0.0.26\""
+    assert tree_root.file == "."
+
+    let bad = try {
+        let _ = jj_tools.jj_open.parse_repo_url("https://github.com/onlyowner")?
+        false
+    } catch {
+        jj_tools.jj_open.ParseError.BadUrl { .. } => true,
+        jj_tools.jj_open.ParseError.BadArgs { .. } => false,
+    }
+    assert bad
+}
+
+test "common remote list and trunk bookmark helpers" {
+    let list = "origin https://github.com/deymos/nix-config.git\nupstream https://github.com/anomalyco/blood\n"
+    assert jj_tools.common.find_matching_remote(list, "deymos", "nix-config") is .Some(n) && n == "origin"
+    assert jj_tools.common.find_matching_remote(list, "anomalyco", "blood") is .Some(n) && n == "upstream"
+    assert jj_tools.common.find_matching_remote(list, "other", "repo") is .None
+    assert jj_tools.common.has_remote_name(list, "upstream")
+    assert !jj_tools.common.has_remote_name(list, "fork")
+    assert jj_tools.common.extract_trunk_bookmark("main@origin\n") == "main"
+    assert jj_tools.common.extract_trunk_bookmark("dev") == "dev"
+}

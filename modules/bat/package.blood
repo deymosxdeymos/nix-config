@@ -1,0 +1,5 @@
+Package {
+    name: "bat_cat"
+    entry: "bat_cat.main"
+    toolchain: "0.0.26"
+}

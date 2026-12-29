@@ -1,0 +1,34 @@
+namespace bat_cat
+
+test "split_args separates existing files from options" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/tmp")?
+        std.sys.write_text("/tmp/demo.txt", "hello")?
+        let split = split_args(["--number", "/tmp/demo.txt", "--style=plain"])
+        assert split.files.len() == 1
+        assert split.files[0] == "/tmp/demo.txt"
+        assert split.options.len() == 2
+        assert split.options[0] == "--number"
+        assert split.options[1] == "--style=plain"
+    }
+}
+
+test "split_args treats missing paths as options" {
+    provide { std.sys.MemFs } {
+        let split = split_args(["/tmp/missing.txt", "-n"])
+        assert split.files.len() == 0
+        assert split.options.len() == 2
+    }
+}
+
+test "should_use_pager requires single file and tty" {
+    assert should_use_pager(1, true)
+    assert !should_use_pager(1, false)
+    assert !should_use_pager(0, true)
+    assert !should_use_pager(2, true)
+}
+
+test "build_lessopen matches bat formatting" {
+    assert build_lessopen("/nix/store/x/bin/bat", []) == "||/nix/store/x/bin/bat  --color always -- %s"
+    assert build_lessopen("/nix/store/x/bin/bat", ["-n", "--plain"]) == "||/nix/store/x/bin/bat -n --plain --color always -- %s"
+}

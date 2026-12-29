@@ -8,7 +8,7 @@
       inherit (lib.modules) mkForce;
     in
     {
-      environment.systemPackages = singleton pkgs.t3code;
+      environment.systemPackages = singleton pkgs.cloudflared;
 
       systemd.slices.system.sliceConfig.MemoryLow = "512M";
       systemd.slices.user.sliceConfig.MemoryLow = "2G";
@@ -44,7 +44,8 @@
           AGY_CLI_FORCE_FILE_TOKEN_STORAGE = "1";
           CLAUDE_CONFIG_DIR = "%h/.config/claude-code";
           CODEX_HOME = "%h/.config/codex";
-          PATH = mkForce "/run/wrappers/bin:/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin:%h/.local/bin:${pkgs.systemd}/bin:${pkgs.antigravity-cli}/bin";
+          PATH = mkForce "/run/wrappers/bin:/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin:%h/.local/bin:${pkgs.systemd}/bin:${pkgs.antigravity-cli}/bin:${pkgs.cloudflared}/bin";
+          T3_BOOT_SERVICE_UNIT = "t3code.service";
           T3CODE_HOME = "%h/.t3";
           T3CODE_HOST = "0.0.0.0";
           T3CODE_NO_BROWSER = "true";
@@ -56,11 +57,20 @@
         };
 
         serviceConfig = {
+          CPUWeight = 1000;
           EnvironmentFile = "-%h/.t3/service.env";
+          IOWeight = 1000;
+          KillMode = "mixed";
+          MemoryHigh = "3G";
+          MemoryLow = "1536M";
+          MemoryMax = "4.5G";
+          OOMPolicy = "continue";
           OOMScoreAdjust = -900;
           Restart = "always";
           RestartSec = 5;
         };
       };
+
+      systemd.tmpfiles.rules = singleton "e /home/deymos/.t3/userdata/logs - - - 14d";
     };
 }

@@ -1,0 +1,5 @@
+Package {
+    name: "kyoto_sync_subs"
+    entry: "kyoto_sync_subs.main"
+    toolchain: "0.0.26"
+}

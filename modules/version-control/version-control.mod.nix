@@ -1,5 +1,37 @@
 { self, ... }:
 {
+  flake.darwinModules.default = self.darwinModules.watchman;
+  flake.darwinModules.watchman =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      inherit (lib.meta) getExe;
+
+      user = config.system.primaryUser;
+      stateDir = "${config.users.users.${user}.home}/.local/state/watchman/${user}-state";
+    in
+    {
+      launchd.user.agents.watchman.serviceConfig = {
+        KeepAlive.Crashed = true;
+        Nice = -5;
+        ProcessType = "Interactive";
+        ProgramArguments = [
+          (getExe pkgs.watchman)
+          "--foreground"
+          "--logfile=${stateDir}/log"
+          "--log-level=1"
+          "--sockname=${stateDir}/sock"
+          "--statefile=${stateDir}/state"
+          "--pidfile=${stateDir}/pid"
+        ];
+        RunAtLoad = true;
+      };
+    };
+
   flake.homeModules.default.imports = [
     self.homeModules.difftastic
     self.homeModules.gh
@@ -107,7 +139,7 @@
         "gpg \"ssh\"".allowedSignersFile = "~/.config/ssh/allowed_signers";
 
         core.editor = "hx";
-        core.fsmonitor = true;
+        core.fsmonitor = false;
 
         fetch.prune = true;
         fetch.writeCommitGraph = true;
@@ -138,8 +170,10 @@
     { lib, pkgs, ... }:
     let
       inherit (lib.lists) singleton;
-      inherit (lib.meta) getExe;
+      inherit (lib.meta) getExe';
       inherit (lib.strings) toLower;
+
+      jjTools = self.packages.${pkgs.stdenv.hostPlatform.system}.jj-tools;
     in
     {
       packages = singleton pkgs.jujutsu;
@@ -267,148 +301,14 @@
           "util"
           "exec"
           "--"
-          (
-            getExe
-            <| pkgs.writers.writeNuBin "jj-open" /* nu */ ''
-              def resolve-revision [revision: string] {
-                do { jj --ignore-working-copy log --no-graph --template commit_id --revisions $revision }
-                | complete
-                | if $in.exit_code == 0 { $in.stdout }
-              }
-
-              def resolve-revision-in [--remote: any, symbol: string] {
-                [(if $remote != null { $"($symbol)@($remote)" }) $symbol]
-                | compact
-                | where {|candidate| resolve-revision $candidate | is-not-empty }
-                | get --optional 0
-              }
-
-              def main [
-                --at: path = ~/Developer
-                url: string
-              ] {
-                let span = (metadata $url).span
-                let url = $url | url parse
-
-                let target = match ($url.path | split row "/" | where { is-not-empty }) {
-                  [$owner, $repository] => {
-                    owner: $owner,
-                    repository: $repository,
-                    revision: "@",
-                    file: "."
-                  }
-
-                  [$owner, $repository, _, $revision, ..$file] => {
-                    owner: $owner
-                    repository: $repository
-                    revision: $'"($revision)"'
-                    file: ($file | path join | default "." --empty)
-                  }
-
-                  _ => {
-                    error make {
-                      msg: "not a repository url"
-                      label: {
-                        text: "expected <owner>/<repository>"
-                        span: $span
-                      }
-                    }
-                  }
-                }
-                | insert line ($url.fragment | parse --regex 'L(?<line>\d+)' | get --optional line.0)
-
-                let repository_url = {
-                  scheme: $url.scheme
-                  host: $url.host
-                  path: $"/($target.owner)/($target.repository)"
-                }
-                | url join
-
-                do --env {
-                  let destination = $at | path join $target.repository
-
-                  if not ($destination | path exists) {
-                    jj git clone $repository_url $destination
-                  }
-
-                  cd $destination
-                }
-
-                let remote = do {
-                  let existing = jj git remote list
-                  | lines
-                  | parse "{name} {url}"
-                  | where {|remote| $remote.url | str replace --regex '\.git$' "" | str ends-with $"($target.owner)/($target.repository)" }
-                  | get --optional name.0
-
-                  if $existing != null {
-                    return $existing
-                  }
-
-                  jj git remote add $target.owner $repository_url
-                  $target.owner
-                }
-
-                let symbol = do {
-                  let symbol = resolve-revision-in --remote $remote $target.revision
-
-                  if $symbol != null {
-                    return $symbol
-                  }
-
-                  jj git fetch --remote $remote
-                  let symbol = resolve-revision-in --remote $remote $target.revision
-
-                  if $symbol == null {
-                    error make {
-                      msg: $"unknown revision: ($target.revision)"
-                      label: {
-                        text: "from here"
-                        span: $span
-                      }
-                    }
-                  }
-
-                  $symbol
-                }
-
-                if (resolve-revision $"($symbol) & @ | ($symbol) & @-" | is-empty) {
-                  jj new $symbol
-                }
-
-                exec $env.EDITOR (match $target.line {
-                  null => $target.file
-                  $line => $"($target.file):($line)"
-                })
-              }
-            ''
-          )
+          (getExe' jjTools "jj-open")
         ];
 
         aliases.fork = [
           "util"
           "exec"
           "--"
-          (
-            getExe
-            <| pkgs.writers.writeNuBin "jj-fork" /* nu */ ''
-              def remote-names [] {
-                jj git remote list | lines | parse "{name} {url}" | get name
-              }
-
-              if "upstream" not-in (remote-names) {
-                jj git remote rename origin upstream
-              }
-
-              if "origin" not-in (remote-names) {
-                gh repo fork --remote --remote-name origin
-              }
-
-              jj git fetch
-
-              jj bookmark track (jj config get 'revset-aliases."trunk()"' | split row "@" | first)
-            ''
-          )
+          (getExe' jjTools "jj-fork")
         ];
 
 

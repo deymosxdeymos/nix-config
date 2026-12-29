@@ -1,0 +1,89 @@
+namespace bat_cat
+
+pub struct SplitArgs {
+    pub files: Vec<str>,
+    pub options: Vec<str>,
+}
+
+pub fn split_args(args: Vec<str>) -> SplitArgs needs { std.sys.Fs } {
+    let files: Vec<str> = []
+    let options: Vec<str> = []
+    for arg in args {
+        let is_file = std.sys.Fs.exists(arg) ?? false
+        if is_file {
+            files.push(arg.clone())
+        } else {
+            options.push(arg.clone())
+        }
+    }
+    SplitArgs { files: move files, options: move options }
+}
+
+pub fn build_lessopen(bat_bin: str, options: Vec<str>) -> str {
+    let joined = std.text.join(options, " ")
+    "||$bat_bin $joined --color always -- %s"
+}
+
+pub fn should_use_pager(file_count: u64, stdout_is_tty: bool) -> bool {
+    file_count == 1 && stdout_is_tty
+}
+
+priv fn to_raw_argv(items: Vec<str>) -> Vec<std.bytes.Bytes> {
+    let out: Vec<std.bytes.Bytes> = []
+    for item in items {
+        let b = std.bytes.Bytes.new()
+        b.push_str(item)
+        out.push(move b)
+    }
+    out
+}
+
+priv fn exit_to_code(exit: std.sys.Exit) -> u8 {
+    match exit {
+        .Code { code } => code,
+        .Signal { number } => 128u8 + number,
+        .Unknown => 1,
+    }
+}
+
+priv fn run_inherited(argv: Vec<str>, move env: Option<std.sys.EnvMap>) -> u8 needs { std.sys.Process } {
+    let cmd = std.sys.RawCommand.new(to_raw_argv(argv))
+    cmd.env = move env
+    let opts = std.sys.SpawnOptions {
+        stdin: .Inherit,
+        stdout: .Inherit,
+        stderr: .Inherit,
+        own_group: false,
+        reset_sigpipe: true,
+        detached: false,
+    }
+    try {
+        exit_to_code(std.sys.run_raw_inherit(cmd, opts)?)
+    } catch {
+        std.sys.IoError { .. } => 127,
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    let args = std.os.args()
+    let split = split_args(args)
+    let bat_bin = std.sys.Env.var("BAT_BIN") ?? "bat"
+
+    if should_use_pager(split.files.len(), std.sys.Stdio.is_tty(1)) {
+        let pager = std.sys.Env.var("PAGER") ?? (std.sys.Env.var("LESS_BIN") ?? "less")
+        let lessopen = build_lessopen(bat_bin, split.options)
+        let env = try {
+            std.sys.Env.snapshot().set("LESSOPEN", lessopen)?
+        } catch {
+            std.Malformed { .. } => std.sys.Env.snapshot(),
+        }
+        let argv: Vec<str> = [pager, split.files[0].clone()]
+        run_inherited(argv, .Some(move env))
+    } else {
+        let argv: Vec<str> = [bat_bin]
+        for arg in args {
+            argv.push(arg.clone())
+        }
+        run_inherited(argv, .None)
+    }
+}

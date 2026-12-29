@@ -33,7 +33,8 @@
             runHook preInstall
             mkdir --parents "$out/Applications" "$out/bin"
             cp --archive Hex.app "$out/Applications/"
-            ln --symbolic "$out/Applications/Hex.app/Contents/MacOS/hex" "$out/bin/hex"
+            printf '#!/bin/sh\nexec "%s/Applications/Hex.app/Contents/MacOS/blood-hex" "$@"\n' "$out" > "$out/bin/hex"
+            chmod 0755 "$out/bin/hex"
             runHook postInstall
           '';
 

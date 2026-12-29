@@ -1,0 +1,121 @@
+namespace jj_tools.common
+
+pub struct RemoteEntry {
+    pub name: str,
+    pub url: str,
+}
+
+pub fn parse_remote_list(output: str) -> Vec<RemoteEntry> {
+    let entries: Vec<RemoteEntry> = []
+    for line in output.lines() {
+        let trimmed = line.trim()
+        if trimmed.is_empty() {
+            continue
+        }
+        let split_at = try {
+            trimmed.find(" ")?
+        } catch {
+            NotFound => continue,
+        }
+        let name = trimmed[0..split_at].clone()
+        let url = trimmed[split_at + 1..trimmed.len()].trim()
+        if !name.is_empty() && !url.is_empty() {
+            entries.push(RemoteEntry { name: move name, url: move url })
+        }
+    }
+    entries
+}
+
+pub fn strip_git_suffix(url: str) -> str {
+    if url.ends_with(".git") {
+        url[0..url.len() - 4].clone()
+    } else {
+        url.clone()
+    }
+}
+
+pub fn find_matching_remote(output: str, owner: str, repository: str) -> Option<str> {
+    let suffix = "$owner/$repository"
+    for entry in parse_remote_list(output) {
+        let cleaned = strip_git_suffix(entry.url)
+        if cleaned.ends_with(suffix) {
+            return .Some(entry.name.clone())
+        }
+    }
+    .None
+}
+
+pub fn has_remote_name(output: str, want: str) -> bool {
+    for entry in parse_remote_list(output) {
+        if entry.name == want {
+            return true
+        }
+    }
+    false
+}
+
+pub fn extract_trunk_bookmark(config_value: str) -> str {
+    let trimmed = config_value.trim()
+    let at_pos = try {
+        trimmed.find("@")?
+    } catch {
+        NotFound => return trimmed,
+    }
+    trimmed[0..at_pos].clone()
+}
+
+pub fn exit_to_code(exit: std.sys.Exit) -> u8 {
+    match exit {
+        .Code { code } => code,
+        .Signal { number } => 128u8 + number,
+        .Unknown => 1,
+    }
+}
+
+pub fn run_inherited(argv: Vec<str>, cwd: str) -> u8 needs { std.sys.Process } {
+    let raw: Vec<std.bytes.Bytes> = []
+    for item in argv {
+        let b = std.bytes.Bytes.new()
+        b.push_str(item)
+        raw.push(move b)
+    }
+    let cmd = std.sys.RawCommand.new(move raw)
+    if !cwd.is_empty() {
+        std.sys.RawCommand.in_dir(mut cmd, cwd)
+    }
+    let opts = std.sys.SpawnOptions {
+        stdin: .Inherit,
+        stdout: .Inherit,
+        stderr: .Inherit,
+        own_group: false,
+        reset_sigpipe: true,
+        detached: false,
+    }
+    try {
+        exit_to_code(std.sys.run_raw_inherit(cmd, opts)?)
+    } catch {
+        std.sys.IoError { .. } => 127,
+    }
+}
+
+pub fn run_capture(program: str, args: Vec<str>, cwd: str) -> Option<str> needs { std.sys.Process } {
+    let cmd = std.sys.command(program)
+    for a in args {
+        std.sys.arg(mut cmd, a)
+    }
+    if !cwd.is_empty() {
+        std.sys.in_dir(mut cmd, cwd)
+    }
+    cmd.stdout = .Capture
+    cmd.stderr = .Null
+    try {
+        let out = std.sys.Process.run_status(cmd)?
+        if out.status is .Code { code: 0 } {
+            .Some(out.stdout)
+        } else {
+            .None
+        }
+    } catch {
+        std.sys.IoError { .. } => .None,
+    }
+}

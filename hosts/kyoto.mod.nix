@@ -211,6 +211,8 @@ in
           "label!=amp.orb=true"
         ];
 
+        environment.systemPackages = singleton pkgs.ffmpeg;
+
         programs.mosh.enable = true;
 
         services.logind.settings.Login.HandleLidSwitch = "ignore";

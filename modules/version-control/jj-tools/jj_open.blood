@@ -1,0 +1,265 @@
+namespace jj_tools.jj_open
+
+pub struct OpenArgs {
+    pub at: str,
+    pub url: str,
+    pub help: bool,
+}
+
+pub struct ParsedTarget {
+    pub owner: str,
+    pub repository: str,
+    pub revision: str,
+    pub file: str,
+    pub line: Option<str>,
+    pub repository_url: str,
+}
+
+@derive(Show)
+pub enum ParseError {
+    BadArgs { message: str },
+    BadUrl { message: str },
+}
+
+pub fn expand_tilde(path: str, home: str) -> str {
+    if path == "~" {
+        home.clone()
+    } else if path.starts_with("~/") {
+        std.path.join(home, path[2..path.len()].clone())
+    } else {
+        path.clone()
+    }
+}
+
+pub fn parse_args(args: Vec<str>, home: str) -> OpenArgs fails { ParseError } {
+    let at = std.path.join(home, "Developer")
+    let url = ""
+    let i: u64 = 0
+    while i < args.len() {
+        let arg = args[i]
+        if arg == "--help" || arg == "-h" {
+            return OpenArgs { at: move at, url: move url, help: true }
+        } else if arg == "--at" {
+            if i + 1 >= args.len() {
+                fail .BadArgs { message: "missing value for --at" }
+            }
+            at = expand_tilde(args[i + 1], home)
+            i += 2
+        } else if arg.starts_with("--at=") {
+            at = expand_tilde(arg[5..arg.len()].clone(), home)
+            i += 1
+        } else if arg.starts_with("-") {
+            fail .BadArgs { message: "unknown argument: $arg" }
+        } else if url.is_empty() {
+            url = arg.clone()
+            i += 1
+        } else {
+            fail .BadArgs { message: "unexpected positional argument: $arg" }
+        }
+    }
+    if url.is_empty() {
+        fail .BadArgs { message: "missing repository url" }
+    }
+    OpenArgs { at: move at, url: move url, help: false }
+}
+
+pub fn parse_line_fragment(fragment: Option<str>) -> Option<str> {
+    let .Some(frag) = fragment else {
+        return .None
+    }
+    let bytes = std.bytes.of_str(frag)
+    let i: u64 = 0
+    while i < bytes.len() {
+        if bytes[i] == 'L' {
+            let start = i + 1
+            let end = start
+            while end < bytes.len() && bytes[end] >= '0' && bytes[end] <= '9' {
+                end += 1
+            }
+            if end > start {
+                return .Some(frag[start..end].clone())
+            }
+        }
+        i += 1
+    }
+    .None
+}
+
+pub fn parse_repo_url(raw_url: str) -> ParsedTarget fails { ParseError } {
+    let parsed = try {
+        std.url.parse(raw_url)?
+    } catch {
+        std.Malformed { .. } => fail .BadUrl { message: "invalid url: $raw_url" },
+    }
+    let parts: Vec<str> = []
+    for seg in parsed.path.split("/") {
+        if !seg.is_empty() {
+            parts.push(seg.clone())
+        }
+    }
+    let line = parse_line_fragment(parsed.fragment)
+    if parts.len() == 2 {
+        let owner = parts[0].clone()
+        let repository = parts[1].clone()
+        let repository_url = "${parsed.scheme}://${parsed.host}/$owner/$repository"
+        ParsedTarget {
+            owner: move owner,
+            repository: move repository,
+            revision: "@",
+            file: ".",
+            line: move line,
+            repository_url: move repository_url,
+        }
+    } else if parts.len() >= 4 {
+        let owner = parts[0].clone()
+        let repository = parts[1].clone()
+        let rev_raw = parts[3]
+        let revision = "\"$rev_raw\""
+        let file = if parts.len() == 4 {
+            "."
+        } else {
+            let file_parts: Vec<str> = []
+            for j in 4..parts.len() {
+                file_parts.push(parts[j].clone())
+            }
+            std.text.join(file_parts, "/")
+        }
+        let repository_url = "${parsed.scheme}://${parsed.host}/$owner/$repository"
+        ParsedTarget {
+            owner: move owner,
+            repository: move repository,
+            revision: move revision,
+            file: move file,
+            line: move line,
+            repository_url: move repository_url,
+        }
+    } else {
+        fail .BadUrl { message: "not a repository url: expected <owner>/<repository>" }
+    }
+}
+
+priv fn resolve_revision(cwd: str, revision: str) -> Option<str> needs { std.sys.Process } {
+    let .Some(out) = jj_tools.common.run_capture(
+        "jj",
+        ["--ignore-working-copy", "log", "--no-graph", "--template", "commit_id", "--revisions", revision.clone()],
+        cwd,
+    ) else {
+        return .None
+    }
+    let trimmed = out.trim()
+    if trimmed.is_empty() {
+        .None
+    } else {
+        .Some(move trimmed)
+    }
+}
+
+priv fn resolve_revision_in(cwd: str, remote: str, symbol: str) -> Option<str> needs { std.sys.Process } {
+    if !remote.is_empty() {
+        let with_remote = "$symbol@$remote"
+        if resolve_revision(cwd, with_remote) is .Some(_) {
+            return .Some(move with_remote)
+        }
+    }
+    if resolve_revision(cwd, symbol) is .Some(_) {
+        return .Some(symbol.clone())
+    }
+    .None
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    let home = std.sys.Env.var("HOME") ?? "/"
+    let parsed_args = try {
+        parse_args(std.os.args(), home)?
+    } catch {
+        ParseError.BadArgs { message } => {
+            std.sys.Stdio.eprintln("jj-open: $message")
+            std.sys.Stdio.eprintln("Usage: jj-open [--at <path>] <url>")
+            return 2
+        },
+        ParseError.BadUrl { message } => {
+            std.sys.Stdio.eprintln("jj-open: $message")
+            return 1
+        },
+    }
+    if parsed_args.help {
+        return try {
+            std.sys.Stdio.write_out("Usage: jj-open [--at <path>] <url>\n")?
+            0
+        } catch {
+            std.sys.IoError { .. } => 1,
+        }
+    }
+    let target = try {
+        parse_repo_url(parsed_args.url)?
+    } catch {
+        ParseError.BadArgs { message } => {
+            std.sys.Stdio.eprintln("jj-open: $message")
+            return 2
+        },
+        ParseError.BadUrl { message } => {
+            std.sys.Stdio.eprintln("jj-open: $message")
+            return 1
+        },
+    }
+
+    let destination = std.path.join(parsed_args.at, target.repository)
+    let dest_exists = std.sys.Fs.exists(destination) ?? false
+    if !dest_exists {
+        let clone_code = jj_tools.common.run_inherited(
+            ["jj", "git", "clone", target.repository_url.clone(), destination.clone()],
+            "",
+        )
+        if clone_code != 0 {
+            return clone_code
+        }
+    }
+
+    let remote_list = jj_tools.common.run_capture("jj", ["git", "remote", "list"], destination) ?? ""
+    let remote = match jj_tools.common.find_matching_remote(remote_list, target.owner, target.repository) {
+        .Some(existing) => existing,
+        .None => {
+            let add_code = jj_tools.common.run_inherited(
+                ["jj", "git", "remote", "add", target.owner.clone(), target.repository_url.clone()],
+                destination,
+            )
+            if add_code != 0 {
+                return add_code
+            }
+            target.owner.clone()
+        },
+    }
+
+    let symbol = match resolve_revision_in(destination, remote, target.revision) {
+        .Some(s) => s,
+        .None => {
+            let fetch_code = jj_tools.common.run_inherited(
+                ["jj", "git", "fetch", "--remote", remote.clone()],
+                destination,
+            )
+            if fetch_code != 0 {
+                return fetch_code
+            }
+            let .Some(s2) = resolve_revision_in(destination, remote, target.revision) else {
+                std.sys.Stdio.eprintln("jj-open: unknown revision: ${target.revision}")
+                return 1
+            }
+            s2
+        },
+    }
+
+    let check_rev = "$symbol & @ | $symbol & @-"
+    if resolve_revision(destination, check_rev) is .None {
+        let new_code = jj_tools.common.run_inherited(["jj", "new", symbol.clone()], destination)
+        if new_code != 0 {
+            return new_code
+        }
+    }
+
+    let editor = std.sys.Env.var("EDITOR") ?? "hx"
+    let open_target = match target.line {
+        .Some(line) => "${target.file}:$line",
+        .None => target.file.clone(),
+    }
+    jj_tools.common.run_inherited([editor, open_target], destination)
+}
