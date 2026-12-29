@@ -1,5 +1,32 @@
 { inputs, self, ... }:
 {
+  flake.darwinModules.default = self.darwinModules.opencode;
+  flake.darwinModules.opencode =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      inherit (lib.lists) singleton;
+      inherit (lib.meta) getExe;
+      inherit (lib.strings) replaceStrings;
+    in
+    {
+      launchd.user.agents.opencode-serve.serviceConfig = {
+        EnvironmentVariables.PATH =
+          replaceStrings (singleton "$USER") (singleton config.system.primaryUser)
+            config.environment.systemPath;
+        ProgramArguments = [
+          (getExe pkgs.opencode)
+          "serve"
+          "--service"
+        ];
+        RunAtLoad = true;
+      };
+    };
+
   flake.homeModules.default = self.homeModules.opencode;
   flake.homeModules.opencode =
     {
