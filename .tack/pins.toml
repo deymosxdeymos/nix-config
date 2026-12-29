@@ -160,7 +160,7 @@ type = "fixed"
 unpack = "file"
 
 [inputs.switchblade]
-url = "https://anoma.ly/release/switchblade/desktop/stable/macos-arm64"
+url = "https://anoma.ly/release/switchblade/desktop/dev/macos-arm64"
 type = "fixed"
 unpack = "file"
 

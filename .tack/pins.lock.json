@@ -22,7 +22,7 @@
     "opencode-dev": "https://opencode.ai/update/api/dev/desktop/opencode/opencode-desktop-mac-arm64.zip",
     "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
     "spaceman": "https://anoma.ly/release/spaceman/desktop/dev/macos-arm64",
-    "switchblade": "https://anoma.ly/release/switchblade/desktop/stable/macos-arm64",
+    "switchblade": "https://anoma.ly/release/switchblade/desktop/dev/macos-arm64",
     "tack": "github:manic-systems/tack",
     "torrential-darwin": "https://github.com/nexxeln/torrential/releases/download/{tag}/torrential-aarch64-apple-darwin.tar.gz",
     "torrential-linux": "https://github.com/nexxeln/torrential/releases/download/{tag}/torrential-x86_64-unknown-linux-musl.tar.gz",
@@ -213,8 +213,8 @@
   },
   "opencode-dev": {
     "type": "fixed",
-    "url": "https://opencode.ai/files/bin/0.0.0-dev-1625/opencode-desktop-mac-arm64.zip",
-    "sha256": "sha256-akjadFT75sH2TCX7RlS6AH+yHmJ6PSzBWkbav9thK00=",
+    "url": "https://opencode.ai/files/bin/0.0.0-dev-1631/opencode-desktop-mac-arm64.zip",
+    "sha256": "sha256-+Kjg2PqYrOISfjog8j64tPgMLrPSQixULjMkTRAfrFE=",
     "unpack": "file"
   },
   "rex": {
@@ -231,8 +231,8 @@
   },
   "switchblade": {
     "type": "fixed",
-    "url": "https://anoma.ly/release/switchblade/files/12269ef84bb12f498ff0bfd32f82ff33412eede89b5907e2992d554241ff97e8/Switchblade-0.1.0-macos-arm64.zip",
-    "sha256": "sha256-Eiae+EuxL0mP8L/TL4L/M0Eu7eibWQfimS1VQkH/l+g=",
+    "url": "https://anoma.ly/release/switchblade/files/448ff6b0df8d8ff2a4fe4b12c24afb93a8f5726f790ef39c5f64379f94004254/Switchblade-0.1.5-dev.140-macos-arm64.zip",
+    "sha256": "sha256-RI/2sN+Nj/Kk/ksSwkr7k6j1cm95DvOcX2Q3n5QAQlQ=",
     "unpack": "file"
   },
   "tack": {
