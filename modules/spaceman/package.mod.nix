@@ -13,7 +13,7 @@
         }:
         stdenvNoCC.mkDerivation {
           pname = "spaceman";
-          version = "dev";
+          version = "beta";
 
           src = inputs.spaceman;
 
