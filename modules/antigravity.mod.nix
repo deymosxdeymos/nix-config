@@ -22,5 +22,22 @@
       environment.systemPackages = singleton pkgs.antigravity-cli;
 
       nixpkgs.allowedUnfreePackages = singleton "antigravity-cli";
+
+      nixpkgs.overlays = singleton (
+        final: prev:
+        if prev.stdenv.hostPlatform.system == "x86_64-linux" then
+          {
+            antigravity-cli = prev.antigravity-cli.overrideAttrs {
+              version = "1.6.8";
+
+              src = final.fetchurl {
+                url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.8-5104490874011648/linux-x64/cli_linux_x64.tar.gz";
+                hash = "sha512-zeKfH4JEasAeexKmmn5CYL2nM7/OtgxEJ1CVOZfojMZfmadnGJXj0CEeSFdvMw6kEJDg79c7e+9LAcX6wXm/Lw==";
+              };
+            };
+          }
+        else
+          { }
+      );
     };
 }

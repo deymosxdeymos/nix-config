@@ -8,19 +8,13 @@
       inherit (lib.meta) getExe;
       inherit (lib.modules) mkForce;
 
-      ampCli = pkgs.amp-cli.overrideAttrs (old: {
-        version = "0.0.1797854438-gacdabd";
+      ampCli = pkgs.amp-cli.overrideAttrs (finalAttrs: {
+        version = "0.0.1798732842-gfcbaad";
 
-        src =
-          {
-            x86_64-linux = pkgs.fetchurl {
-              url = "https://static.ampcode.com/cli/0.0.1797854438-gacdabd/amp-linux-x64.gz";
-              hash = "sha256-d80nMw/HAC58+JbmIfVwrr8dXSlm0gb6ozCjVC9GT40=";
-            };
-          }
-          .${pkgs.stdenv.hostPlatform.system};
-
-        postInstall = old.postInstall or "";
+        src = pkgs.fetchurl {
+          url = "https://static.ampcode.com/cli/${finalAttrs.version}/amp-linux-x64-baseline.gz";
+          hash = "sha256-y/yVOdt1BIg2clSAqdbRtaYN26yXwy+XjRGfiW2FriU=";
+        };
       });
 
       dispatch = pkgs.writeShellApplication {

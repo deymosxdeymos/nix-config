@@ -12,19 +12,13 @@
       inherit (lib.lists) singleton;
       inherit (lib.strings) escapeShellArg;
 
-      ampCli = pkgs.amp-cli.overrideAttrs (old: {
-        version = "0.0.1797854438-gacdabd";
+      ampCli = pkgs.amp-cli.overrideAttrs (finalAttrs: {
+        version = "0.0.1798732842-gfcbaad";
 
-        src =
-          {
-            aarch64-darwin = pkgs.fetchurl {
-              url = "https://static.ampcode.com/cli/0.0.1797854438-gacdabd/amp-darwin-arm64.gz";
-              hash = "sha256-8+F/D1Mfa/NwqiDKag5uxL5TF8wemPgtQL49clGg5VE=";
-            };
-          }
-          .${pkgs.stdenv.hostPlatform.system};
-
-        postInstall = old.postInstall or "";
+        src = pkgs.fetchurl {
+          url = "https://static.ampcode.com/cli/${finalAttrs.version}/amp-darwin-arm64.gz";
+          hash = "sha256-bof2lTqYPJ55kCTliN9KvEbLWTWod5ZEdGkfCBGwIz0=";
+        };
       });
     in
     {

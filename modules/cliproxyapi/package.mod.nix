@@ -13,11 +13,11 @@
         }:
         stdenvNoCC.mkDerivation (finalAttrs: {
           pname = "cliproxyapi";
-          version = "8.1.33";
+          version = "8.1.43";
 
           src = fetchurl {
             url = "https://github.com/router-for-me/CLIProxyAPI/releases/download/v${finalAttrs.version}/CLIProxyAPI_${finalAttrs.version}_linux_amd64.tar.gz";
-            hash = "sha256-qZahSJsv7qt2VW3EwY6d/BONs35UKY+05ntybSPFfio=";
+            hash = "sha256-UtH1fYuo0pXKVGQYCk+GeWnZ6jtN5NaDnWU3DuMvHjo=";
           };
 
           sourceRoot = ".";
@@ -54,11 +54,11 @@
         }:
         stdenvNoCC.mkDerivation (finalAttrs: {
           pname = "cliproxy-antigravity";
-          version = "0.17.0";
+          version = "0.18.0";
 
           src = fetchurl {
             url = "https://github.com/adeebahmad01/cliproxy-antigravity/releases/download/v${finalAttrs.version}/cliproxy-antigravity_${finalAttrs.version}_linux_amd64.zip";
-            hash = "sha256-EEEU6bT8/TyXA/oxywHJvFkS/fZPlvTPQPFsBP8oL/k=";
+            hash = "sha256-gmerjO7EmKUTXd116FpwR87Zau83Ufc3NKALSwHMJqs=";
           };
 
           nativeBuildInputs = [
