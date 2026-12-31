@@ -36,6 +36,7 @@
         devenv
         pkgs.diffutils
         pkgs.fd
+        pkgs.ffmpeg
         pkgs.findutils
         pkgs.fzf
         pkgs.gawk

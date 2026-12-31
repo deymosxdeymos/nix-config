@@ -31,11 +31,11 @@
   },
   "amp-app": {
     "type": "fixed",
-    "url": "https://static.ampcode.com/mac/Amp-1.0-1905.dmg",
-    "sha256": "sha256-2+086Zu8Hny4wImpknmzUaeGKOu8mBF5fHL+f6S4J9k=",
+    "url": "https://static.ampcode.com/mac/Amp-1.0-1927.dmg",
+    "sha256": "sha256-ACfX+yIlJ3xDrzZE5MXMYu16/q1bY7wYq2bhS6wcF/8=",
     "unpack": "file",
-    "tag": "Amp-1.0-1905.dmg",
-    "version": "1.0-1905"
+    "tag": "Amp-1.0-1927.dmg",
+    "version": "1.0-1927"
   },
   "blood-darwin": {
     "type": "fixed",
@@ -119,17 +119,17 @@
   },
   "hex": {
     "type": "fixed",
-    "url": "https://anoma.ly/release/hex/files/ef11700cbba83adf38b23b12388d84544e7fbc16abc171fa311c30baef152e87/Hex.zip",
-    "sha256": "sha256-7xFwDLuoOt84sjsSOI2EVE5/vBarwXH6MRwwuu8VLoc=",
+    "url": "https://anoma.ly/release/hex/files/02d44fab1e58a6d8d6c85247df7208f9f24c3743f5a846d6751bc2070aba1a03/Hex.zip",
+    "sha256": "sha256-AtRPqx5YptjWyFJH33II+fJMN0P1qEbWdRvCBwq6GgM=",
     "unpack": "file"
   },
   "hjem": {
     "type": "github",
     "owner": "feel-co",
     "repo": "hjem",
-    "rev": "c498394da46e48fd817dfeefe513ad60fadaab23",
-    "narHash": "sha256-185V9XkUsBkIVpNO/pWF8sZcXdtsko5lJCEwOBiPu2E=",
-    "lastModified": 1798581216,
+    "rev": "04b767d09f57e95ecda5f7d789286d321f0f353c",
+    "narHash": "sha256-d65suGvH/3uH2nP3FkYe3fv7nE9YkrVuZfgRdUyMBGQ=",
+    "lastModified": 1798681745,
     "public": true
   },
   "homebrew": {
@@ -145,12 +145,12 @@
     "type": "github",
     "owner": "anomalyco",
     "repo": "homebrew-tap",
-    "rev": "b4c66cb75d60d878cda0e151ff75077472115786",
-    "narHash": "sha256-tVJ/P6xdUJ4SYGq2kpJ5rZ9VGG3z8yDRQjFNJVNzcTU=",
-    "lastModified": 1798624484,
+    "rev": "e6091baaa6df347f9d12da27e6c61e83cbd7e720",
+    "narHash": "sha256-BlxGJQJYBgWUGWvbixs2LsgRvzjO4TEAGELn9WeoaXc=",
+    "lastModified": 1798734655,
     "archive": {
-      "hash": "sha256-i+TlRO31kM3flmcMVdnx+jaxHQb/fiTXrTZf/4+E0AM=",
-      "outHash": "sha256-WhG+AB8nABwXhMHUErww8cvoMpc6LrFpYFxLGwqG8ZQ="
+      "hash": "sha256-M4Ety1TldPHcFZRgTo/O6psJ5VbmpcOFnoXCyXr7ysY=",
+      "outHash": "sha256-vF5ESgV2wfBwR6Fl9bCeiU0kT29dN8O8hLNJeXbdEJs="
     },
     "public": true
   },
@@ -158,12 +158,12 @@
     "type": "github",
     "owner": "homebrew",
     "repo": "homebrew-cask",
-    "rev": "cb3945d80f7cb22b558e19460b092d0b3d2b1de2",
-    "narHash": "sha256-Qb3EzgwXWjttn9VOvibuxrMD/mFhLJRuce/L5eYA01w=",
-    "lastModified": 1798621498,
+    "rev": "d58e5097a5fc425d9b5e349bc84e0a9ee24d4662",
+    "narHash": "sha256-Ve1b/tu6thjE8ikptQ7pAzofaEYNZJ/UFjihC1FR0Zo=",
+    "lastModified": 1798729637,
     "archive": {
-      "hash": "sha256-zK/KRONpnzXrPeHfwDK+GVcnBa8q+3zGmydvfYDrg4I=",
-      "outHash": "sha256-vgknKfrfqRJiPR2IUcRblBY+MRD1Cu7+JPND8XFIISA="
+      "hash": "sha256-kPJ3/MocauVA1MF+9ClmkGeWUrOoyX/EaeyA8pUW/c8=",
+      "outHash": "sha256-LVcaL9QX7F6draUYeU7Pl3vYc457jOhJCP16IO8/JSw="
     },
     "public": true
   },
@@ -171,12 +171,12 @@
     "type": "github",
     "owner": "homebrew",
     "repo": "homebrew-core",
-    "rev": "f998346260b12f387a2e0b87769b53a49a09d8cd",
-    "narHash": "sha256-c4VOkX0AUZJInKWkRkOzfrCHQteiQeaI9NSyRmW0GDg=",
-    "lastModified": 1798626461,
+    "rev": "3fb7fa8b47924a034f14aa6e8c9ccc131c0b2e51",
+    "narHash": "sha256-G/Al3w3sxqfXvI9pjRjugupPycKKo9+ReDC+/WvHfP8=",
+    "lastModified": 1798734540,
     "archive": {
-      "hash": "sha256-q2iflAf323cHMbilhDDgPGnWHe3ysEYzxxU7zzQF/uA=",
-      "outHash": "sha256-xRcHtf6rBcy1A3MUa0FtwyGpQZl19IUaOFWqqFvBtr0="
+      "hash": "sha256-bDwD8KS8GGRjc76ofi+fBnTUb+anw83wuzJKdDaOuMI=",
+      "outHash": "sha256-roKux1fjBuvW2r/C8DTxEWbTYbofuwtQQ6EJ6JWs31M="
     },
     "public": true
   },
@@ -193,28 +193,28 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "6c59ec34264d197018d9025e28ee7dbfca99c74b",
-    "narHash": "sha256-L3FzVy5Ykkx7hHbhPXbuKmeta08R90UNctUd+XT9ass=",
-    "lastModified": 1798555731,
+    "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
+    "narHash": "sha256-rI7bDbY2rfK1YowuoHYtnbwXe7WD2nwa+HBCUgoArbw=",
+    "lastModified": 1798613536,
     "public": true
   },
   "nxnative": {
     "type": "github",
     "owner": "seedds",
     "repo": "nxnative",
-    "rev": "b0f82c2d90cb11139523ea7d0bae70ebb119dadc",
-    "narHash": "sha256-LBZL4hgZ4b42QUZW/8b/091J54tQAdqKetCHVYvB2go=",
-    "lastModified": 1798625579,
+    "rev": "2b815c3acc72b2463fabd09dd6fe234f3fce6416",
+    "narHash": "sha256-uK9lcy7hTAoizJCq8COGa4kmUu+uOdVg2OEyinDyql8=",
+    "lastModified": 1798731838,
     "archive": {
-      "hash": "sha256-31yarp4kIb4IHNiQluFrptSlA83nfBSa+W8p4MbzGhc=",
-      "outHash": "sha256-xM+vQ8+6M1KVJTYUYZyc+SSDxM5CY+Hja/qLbP/iAtg="
+      "hash": "sha256-sQlmjtv/i6nrKVuUXTsiY7e4wFz76Qj8pDm7V8mph6A=",
+      "outHash": "sha256-VFZ5Dund39lnImS2FAHt46p9Iex8Qcc6qFOWwaZB630="
     },
     "public": true
   },
   "opencode-dev": {
     "type": "fixed",
-    "url": "https://opencode.ai/files/bin/0.0.0-dev-1639/opencode-desktop-mac-arm64.zip",
-    "sha256": "sha256-527YjMePCmdb0JxogL6GDI7IqlN5J8Db3ESE7AdcutM=",
+    "url": "https://opencode.ai/files/bin/0.0.0-dev-1645/opencode-desktop-mac-arm64.zip",
+    "sha256": "sha256-xYP4xOLdZ2xJL9EX9OGblah182DfiHmJsD+yhxKvs2c=",
     "unpack": "file"
   },
   "rex": {
@@ -225,23 +225,23 @@
   },
   "spaceman": {
     "type": "fixed",
-    "url": "https://anoma.ly/release/spaceman/files/3d8e31969d7d0636169175770b38f8299cab3178a1de2dc35ab1e94e37006fc9/Spaceman.zip",
-    "sha256": "sha256-PY4xlp19BjYWkXV3Czj4KZyrMXih3i3DWrHpTjcAb8k=",
+    "url": "https://anoma.ly/release/spaceman/files/07ff04ccd2b9083184f7b2f4b0fa71477eabd2470e1bc4f269f45776fbad320b/Spaceman.zip",
+    "sha256": "sha256-B/8EzNK5CDGE97L0sPpxR36r0kcOG8TyafRXdvutMgs=",
     "unpack": "file"
   },
   "switchblade": {
     "type": "fixed",
-    "url": "https://anoma.ly/release/switchblade/files/5899d33446d7b75038474466a629278b4940b5dd428c8dc93d89d39da2c5b31a/Switchblade-0.1.19-dev.415-macos-arm64.zip",
-    "sha256": "sha256-WJnTNEbXt1A4R0Rmpikni0lAtd1CjI3JPYnTnaLFsxo=",
+    "url": "https://anoma.ly/release/switchblade/files/c647cd3470de2054edd20f3b892842052339ba3f21dc348d2a938cd3a55ca723/Switchblade-0.1.27-dev.567-macos-arm64.zip",
+    "sha256": "sha256-xkfNNHDeIFTt0g87iShCBSM5uj8h3DSNKpOM06VcpyM=",
     "unpack": "file"
   },
   "tack": {
     "type": "github",
     "owner": "manic-systems",
     "repo": "tack",
-    "rev": "1e4e4decf0a7ce63eaa5987d8d742f1f25155f05",
-    "narHash": "sha256-+gQDWkl4fR7eLwWRKIixNNaC0oUysghLT9Qp5DIqyHk=",
-    "lastModified": 1798094908,
+    "rev": "2741f7199d35ac2faddd8fc74308a0e38a141655",
+    "narHash": "sha256-mUYfI5lbwkV+JiMpxanKvu4cvsJfK4gISxoOIbumCg8=",
+    "lastModified": 1798678734,
     "public": true
   },
   "torrential-darwin": {
