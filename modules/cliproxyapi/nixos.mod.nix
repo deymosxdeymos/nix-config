@@ -10,12 +10,14 @@
 
       cliproxyapi = self.packages.${pkgs.stdenv.hostPlatform.system}.cliproxyapi;
       cliproxyAntigravity = self.packages.${pkgs.stdenv.hostPlatform.system}.cliproxy-antigravity;
+      cpaMistralVibe = self.packages.${pkgs.stdenv.hostPlatform.system}.cpa-mistral-vibe;
 
       prepare = pkgs.writeShellApplication {
         name = "cliproxyapi-prepare";
         runtimeInputs = [
           pkgs.coreutils
           pkgs.openssl
+          pkgs.yq-go
         ];
         text = /* bash */ ''
           set -euo pipefail
@@ -25,15 +27,20 @@
           workdir="$state_dir/workdir"
           plugin_dir="$state_dir/plugins"
           config_file="$state_dir/config.yaml"
-          plugin_src="${cliproxyAntigravity}/lib/cliproxyapi/plugins/cliproxy-antigravity.so"
-          plugin_dst="$plugin_dir/cliproxy-antigravity.so"
+          antigravity_plugin_src="${cliproxyAntigravity}/lib/cliproxyapi/plugins/cliproxy-antigravity.so"
+          antigravity_plugin_dst="$plugin_dir/cliproxy-antigravity.so"
+          mistral_plugin_src="${cpaMistralVibe}/lib/cliproxyapi/plugins/cpa-mistral-vibe.so"
+          mistral_plugin_dst="$plugin_dir/cpa-mistral-vibe.so"
 
           umask 077
           mkdir --parents "$auth_dir" "$workdir" "$plugin_dir"
           chmod 0700 "$auth_dir"
 
-          install --mode=0644 "$plugin_src" "$plugin_dst.tmp"
-          mv --force "$plugin_dst.tmp" "$plugin_dst"
+          install --mode=0644 "$antigravity_plugin_src" "$antigravity_plugin_dst.tmp"
+          mv --force "$antigravity_plugin_dst.tmp" "$antigravity_plugin_dst"
+
+          install --mode=0644 "$mistral_plugin_src" "$mistral_plugin_dst.tmp"
+          mv --force "$mistral_plugin_dst.tmp" "$mistral_plugin_dst"
 
           if [ ! -f "$config_file" ]; then
             api_key="sk-cpa-$(openssl rand -hex 24)"
@@ -79,7 +86,17 @@
                 mode: "acp"
                 limits_tracking: true
                 enforce_limits: true
+              cpa-mistral-vibe:
+                enabled: true
+                config-path: "$config_file"
           EOF
+            chmod 0600 "$config_file.tmp"
+            mv --force "$config_file.tmp" "$config_file"
+          elif ! yq --exit-status '(.plugins.configs."cpa-mistral-vibe" | has("enabled")) and (.plugins.configs."cpa-mistral-vibe" | has("config-path"))' "$config_file" >/dev/null 2>&1; then
+            cp --preserve=mode "$config_file" "$config_file.tmp"
+            CONFIG_FILE="$config_file" yq --inplace '
+              .plugins.configs."cpa-mistral-vibe" = ({"enabled": true, "config-path": strenv(CONFIG_FILE)} * (.plugins.configs."cpa-mistral-vibe" // {}))
+            ' "$config_file.tmp"
             chmod 0600 "$config_file.tmp"
             mv --force "$config_file.tmp" "$config_file"
           fi
@@ -90,7 +107,7 @@
       environment.systemPackages = singleton cliproxyapi;
 
       systemd.user.services.cliproxyapi = {
-        description = "CLIProxyAPI proxy server with cliproxy-antigravity plugin";
+        description = "CLIProxyAPI proxy server with dynamic plugins";
         wantedBy = singleton "default.target";
         after = singleton "network-online.target";
 

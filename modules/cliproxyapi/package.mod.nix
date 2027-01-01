@@ -91,5 +91,51 @@
           };
         })
       ) { };
+
+      packages.cpa-mistral-vibe = pkgs.callPackage (
+        {
+          stdenvNoCC,
+          fetchurl,
+          autoPatchelfHook,
+          unzip,
+        }:
+        stdenvNoCC.mkDerivation (finalAttrs: {
+          pname = "cpa-mistral-vibe";
+          version = "0.6.0";
+
+          src = fetchurl {
+            url = "https://github.com/duchm1606/cpa-mistral-vibe/releases/download/v${finalAttrs.version}/cpa-mistral-vibe_${finalAttrs.version}_linux_amd64.zip";
+            hash = "sha256-gqeWU0i0BYSMN1uFge7ydK0tBrTKWr/UD+EFIsJMxLk=";
+          };
+
+          nativeBuildInputs = [
+            autoPatchelfHook
+            unzip
+          ];
+
+          unpackPhase = /* bash */ ''
+            runHook preUnpack
+            unzip -q "$src"
+            runHook postUnpack
+          '';
+
+          dontConfigure = true;
+          dontBuild = true;
+
+          installPhase = /* bash */ ''
+            runHook preInstall
+            install --directory "$out/lib/cliproxyapi/plugins"
+            install --mode=0644 cpa-mistral-vibe.so "$out/lib/cliproxyapi/plugins/cpa-mistral-vibe.so"
+            runHook postInstall
+          '';
+
+          meta = {
+            description = "CLIProxyAPI dynamic plugin that adds Mistral as a provider through Vibe browser OAuth sign-in";
+            homepage = "https://github.com/duchm1606/cpa-mistral-vibe";
+            license = lib.licenses.mit;
+            platforms = singleton "x86_64-linux";
+          };
+        })
+      ) { };
     };
 }
