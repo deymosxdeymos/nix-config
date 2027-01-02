@@ -8,7 +8,7 @@
       inherit (lib.meta) getExe;
       inherit (lib.modules) mkForce;
 
-      ampCli = pkgs.amp-cli.overrideAttrs (finalAttrs: {
+      ampCli = pkgs.amp-cli.overrideAttrs (finalAttrs: _: {
         version = "0.0.1798732842-gfcbaad";
 
         src = pkgs.fetchurl {
