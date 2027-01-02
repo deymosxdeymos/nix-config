@@ -1,8 +1,12 @@
 {
   "$declared": {
     "amp-app": "https://static.ampcode.com/mac/Amp-{version}.dmg",
+    "baku-darwin": "https://github.com/anomalyco/baku/releases/download/{tag}/baku-{version}-darwin-arm64.tar.xz",
+    "baku-linux": "https://github.com/anomalyco/baku/releases/download/{tag}/baku-{version}-linux-x64.tar.zst",
     "blood-darwin": "https://github.com/anomalyco/blood/releases/download/{tag}/blood-{version}-macos-arm64.tar.gz",
     "blood-linux": "https://github.com/anomalyco/blood/releases/download/{tag}/blood-{version}-linux-x86_64.tar.gz",
+    "bloodshot-darwin": "https://github.com/anomalyco/bloodshot/releases/download/{tag}/bloodshot-{version}-macos-arm64.tar.gz",
+    "bloodshot-linux": "https://github.com/anomalyco/bloodshot/releases/download/{tag}/bloodshot-{version}-linux-x64.tar.gz",
     "determinate": "https://flakehub.com/f/DeterminateSystems/determinate/*",
     "devenv-nixpkgs": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575",
     "discord-phoenix-patcher": "github:Vendicated/DiscordPhoenixPatcher",
@@ -31,27 +35,59 @@
   },
   "amp-app": {
     "type": "fixed",
-    "url": "https://static.ampcode.com/mac/Amp-1.0-1927.dmg",
-    "sha256": "sha256-ACfX+yIlJ3xDrzZE5MXMYu16/q1bY7wYq2bhS6wcF/8=",
+    "url": "https://static.ampcode.com/mac/Amp-1.0-1941.dmg",
+    "sha256": "sha256-WxXapKrtMtYNE+dgKdAfo3ogJlIk/2yRKAxlB9Fz9kM=",
     "unpack": "file",
-    "tag": "Amp-1.0-1927.dmg",
-    "version": "1.0-1927"
+    "tag": "Amp-1.0-1941.dmg",
+    "version": "1.0-1941"
+  },
+  "baku-darwin": {
+    "type": "fixed",
+    "url": "https://github.com/anomalyco/baku/releases/download/v0.7.5/baku-0.7.5-darwin-arm64.tar.xz",
+    "sha256": "sha256-bSeFFXk8tco5xZTW+mH7EcuFsTLBCxQu9YFY1wtFUq8=",
+    "unpack": "file",
+    "tag": "v0.7.5",
+    "version": "0.7.5"
+  },
+  "baku-linux": {
+    "type": "fixed",
+    "url": "https://github.com/anomalyco/baku/releases/download/v0.7.5/baku-0.7.5-linux-x64.tar.zst",
+    "sha256": "sha256-b7J3694nwkVGRaY+aM6Tp6fn3oJ2bkyYzzW8WhmjKsU=",
+    "unpack": "file",
+    "tag": "v0.7.5",
+    "version": "0.7.5"
   },
   "blood-darwin": {
     "type": "fixed",
-    "url": "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-macos-arm64.tar.gz",
-    "sha256": "sha256-ZwN/SxPW6OrP2fMg2sKgL59v45MmO+0G0CuigdstnuE=",
+    "url": "https://github.com/anomalyco/blood/releases/download/v0.0.30/blood-0.0.30-macos-arm64.tar.gz",
+    "sha256": "sha256-MC6PocfN8Vgihw+MRXfrf9H0eW8Gvu26b1RfKsVQB+0=",
     "unpack": "file",
-    "tag": "v0.0.28",
-    "version": "0.0.28"
+    "tag": "v0.0.30",
+    "version": "0.0.30"
   },
   "blood-linux": {
     "type": "fixed",
-    "url": "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-linux-x86_64.tar.gz",
-    "sha256": "sha256-ZyL0jsBAcBdZXAU5aCB3EyOFYHcQ8WV+N2aISmSDNls=",
+    "url": "https://github.com/anomalyco/blood/releases/download/v0.0.30/blood-0.0.30-linux-x86_64.tar.gz",
+    "sha256": "sha256-Y0cJpd89zqC2kirW1IxCbP6SmH8UV8ShPmeKtJFc8as=",
     "unpack": "file",
-    "tag": "v0.0.28",
-    "version": "0.0.28"
+    "tag": "v0.0.30",
+    "version": "0.0.30"
+  },
+  "bloodshot-darwin": {
+    "type": "fixed",
+    "url": "https://github.com/anomalyco/bloodshot/releases/download/v0.1.2/bloodshot-0.1.2-macos-arm64.tar.gz",
+    "sha256": "sha256-mptanqwi1GBGddzbRnMVQuBu7Ydiq9BUsYAkY/NL8Ms=",
+    "unpack": "file",
+    "tag": "v0.1.2",
+    "version": "0.1.2"
+  },
+  "bloodshot-linux": {
+    "type": "fixed",
+    "url": "https://github.com/anomalyco/bloodshot/releases/download/v0.1.2/bloodshot-0.1.2-linux-x64.tar.gz",
+    "sha256": "sha256-N6OEICG2NXcXP/zdoiFgimrF82/6J/dOZIdUAo/nPiw=",
+    "unpack": "file",
+    "tag": "v0.1.2",
+    "version": "0.1.2"
   },
   "determinate": {
     "type": "tarball",
@@ -119,8 +155,8 @@
   },
   "hex": {
     "type": "fixed",
-    "url": "https://anoma.ly/release/hex/files/02d44fab1e58a6d8d6c85247df7208f9f24c3743f5a846d6751bc2070aba1a03/Hex.zip",
-    "sha256": "sha256-AtRPqx5YptjWyFJH33II+fJMN0P1qEbWdRvCBwq6GgM=",
+    "url": "https://anoma.ly/release/hex/files/df065c40e36d7961cd7b4bc75ef50cb9ac3352462ef79e53bcd5ac163f584fdc/Hex.zip",
+    "sha256": "sha256-3wZcQONteWHNe0vHXvUMuawzUkYu955TvNWsFj9YT9w=",
     "unpack": "file"
   },
   "hjem": {
@@ -145,12 +181,12 @@
     "type": "github",
     "owner": "anomalyco",
     "repo": "homebrew-tap",
-    "rev": "e6091baaa6df347f9d12da27e6c61e83cbd7e720",
-    "narHash": "sha256-BlxGJQJYBgWUGWvbixs2LsgRvzjO4TEAGELn9WeoaXc=",
-    "lastModified": 1798734655,
+    "rev": "9721f28b147f1f99ec3f7d1376d9061474552391",
+    "narHash": "sha256-DCVuQuzLPlao6qs2PyarmiYrZej1O/Y5p2CloTsc3aI=",
+    "lastModified": 1798880635,
     "archive": {
-      "hash": "sha256-M4Ety1TldPHcFZRgTo/O6psJ5VbmpcOFnoXCyXr7ysY=",
-      "outHash": "sha256-vF5ESgV2wfBwR6Fl9bCeiU0kT29dN8O8hLNJeXbdEJs="
+      "hash": "sha256-FXKDp9KnG9bwE5aDCby/pVElhUdpAwXLgriSv90yUoc=",
+      "outHash": "sha256-AGhe9QiYAZcHtXN+JQIjY+gG9sKJ9XW0sZOF5Cbmz58="
     },
     "public": true
   },
@@ -158,12 +194,12 @@
     "type": "github",
     "owner": "homebrew",
     "repo": "homebrew-cask",
-    "rev": "d58e5097a5fc425d9b5e349bc84e0a9ee24d4662",
-    "narHash": "sha256-Ve1b/tu6thjE8ikptQ7pAzofaEYNZJ/UFjihC1FR0Zo=",
-    "lastModified": 1798729637,
+    "rev": "11e0d03a6d7e4bdd0007a74611f3898a59dd5409",
+    "narHash": "sha256-JqN8OXcnPSO1whyv7sK+cAEmXbptGzL7AhKv/ES9qZA=",
+    "lastModified": 1798893100,
     "archive": {
-      "hash": "sha256-kPJ3/MocauVA1MF+9ClmkGeWUrOoyX/EaeyA8pUW/c8=",
-      "outHash": "sha256-LVcaL9QX7F6draUYeU7Pl3vYc457jOhJCP16IO8/JSw="
+      "hash": "sha256-UYiytbRrwIchKxw76JwXj8VnOLGn9qHEMMNVy/Xy8KY=",
+      "outHash": "sha256-H3kIqBmQc1IRokAJHpWgZ/nKQp/X6Y9VSWYoNJGbzWs="
     },
     "public": true
   },
@@ -171,12 +207,12 @@
     "type": "github",
     "owner": "homebrew",
     "repo": "homebrew-core",
-    "rev": "3fb7fa8b47924a034f14aa6e8c9ccc131c0b2e51",
-    "narHash": "sha256-G/Al3w3sxqfXvI9pjRjugupPycKKo9+ReDC+/WvHfP8=",
-    "lastModified": 1798734540,
+    "rev": "985f6ddee95c110f5116d2d548bed71132f86ee7",
+    "narHash": "sha256-G+Z5dxTZnXXnBxKI4dQHsiEpagd47nWV4jtQsr9WUuk=",
+    "lastModified": 1798894341,
     "archive": {
-      "hash": "sha256-bDwD8KS8GGRjc76ofi+fBnTUb+anw83wuzJKdDaOuMI=",
-      "outHash": "sha256-roKux1fjBuvW2r/C8DTxEWbTYbofuwtQQ6EJ6JWs31M="
+      "hash": "sha256-CWIy6IBGtMdCpFpEq2MO1BtGts9ZXNCA5x4RLAlCQDs=",
+      "outHash": "sha256-84TFTilj/uqakUlDoSWyUYmR4p12xmPM63Nu0+7SxDA="
     },
     "public": true
   },
@@ -193,28 +229,28 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
-    "narHash": "sha256-rI7bDbY2rfK1YowuoHYtnbwXe7WD2nwa+HBCUgoArbw=",
-    "lastModified": 1798613536,
+    "rev": "2996381a2e5e795cb45c4fa0d24255d4684a71f1",
+    "narHash": "sha256-xQAWkXG5n1Reh5VymMyQsbUHhemRqeKTVYo7jw7jr1o=",
+    "lastModified": 1798699736,
     "public": true
   },
   "nxnative": {
     "type": "github",
     "owner": "seedds",
     "repo": "nxnative",
-    "rev": "2b815c3acc72b2463fabd09dd6fe234f3fce6416",
-    "narHash": "sha256-uK9lcy7hTAoizJCq8COGa4kmUu+uOdVg2OEyinDyql8=",
-    "lastModified": 1798731838,
+    "rev": "faa81e33d8c469ceee7bc8322c7c611cb835f782",
+    "narHash": "sha256-xbeAJFHV5UaNJao6Ac33VVtWTGcyRI9aORs6JH/IIlc=",
+    "lastModified": 1798895107,
     "archive": {
-      "hash": "sha256-sQlmjtv/i6nrKVuUXTsiY7e4wFz76Qj8pDm7V8mph6A=",
-      "outHash": "sha256-VFZ5Dund39lnImS2FAHt46p9Iex8Qcc6qFOWwaZB630="
+      "hash": "sha256-0ufEcOkvFxLQ6KVqpaE8Es/ERyXA6KXSFTLM3Tqk6M0=",
+      "outHash": "sha256-FkiNdjFCs8X+CRw+r4+j+ZfQdOP8Z52AaVSzDWA8uiM="
     },
     "public": true
   },
   "opencode-dev": {
     "type": "fixed",
-    "url": "https://opencode.ai/files/bin/0.0.0-dev-1645/opencode-desktop-mac-arm64.zip",
-    "sha256": "sha256-xYP4xOLdZ2xJL9EX9OGblah182DfiHmJsD+yhxKvs2c=",
+    "url": "https://opencode.ai/files/bin/0.0.0-dev-1659/opencode-desktop-mac-arm64.zip",
+    "sha256": "sha256-Ke/PVoJC+3VzVfPQXUKnhdhXE7JevynmdlMpLYVYH7k=",
     "unpack": "file"
   },
   "rex": {
@@ -225,14 +261,14 @@
   },
   "spaceman": {
     "type": "fixed",
-    "url": "https://anoma.ly/release/spaceman/files/07ff04ccd2b9083184f7b2f4b0fa71477eabd2470e1bc4f269f45776fbad320b/Spaceman.zip",
-    "sha256": "sha256-B/8EzNK5CDGE97L0sPpxR36r0kcOG8TyafRXdvutMgs=",
+    "url": "https://anoma.ly/release/spaceman/files/e49c70c337864ae0a41b91d59f77a25eb1edb4f306bb9095bb17aa801f6c6c3d/Spaceman.zip",
+    "sha256": "sha256-5JxwwzeGSuCkG5HVn3eiXrHttPMGu5CVuxeqgB9sbD0=",
     "unpack": "file"
   },
   "switchblade": {
     "type": "fixed",
-    "url": "https://anoma.ly/release/switchblade/files/c647cd3470de2054edd20f3b892842052339ba3f21dc348d2a938cd3a55ca723/Switchblade-0.1.27-dev.567-macos-arm64.zip",
-    "sha256": "sha256-xkfNNHDeIFTt0g87iShCBSM5uj8h3DSNKpOM06VcpyM=",
+    "url": "https://anoma.ly/release/switchblade/files/d012539c0404582b5fe50ab08f88a77a9064bc654ce7d5e94fb7361c19b4a2f2/Switchblade-0.1.46-dev.594-macos-arm64.zip",
+    "sha256": "sha256-0BJTnAQEWCtf5Qqwj4inepBkvGVM59XpT7c2HBm0ovI=",
     "unpack": "file"
   },
   "tack": {

@@ -106,6 +106,7 @@
           )
         )
         // {
+          ".agents/skills/baku".source = "${self.packages.${pkgs.stdenv.hostPlatform.system}.baku}/skills/baku";
           ".agents/skills/gamgen-boat".source = "${config.directory}/Developer/skills/gamgen-boat";
           ".gemini/config/skills.json".text = toJSON {
             entries = singleton {
